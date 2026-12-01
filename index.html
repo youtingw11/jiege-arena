@@ -84,6 +84,17 @@ ul{padding:0;list-style:none}
   conic-gradient(from 0deg,rgba(255,255,255,0),rgba(255,255,255,.16) 8%,rgba(255,255,255,0) 18%,rgba(255,255,255,0) 50%,rgba(255,255,255,.16) 58%,rgba(255,255,255,0) 68%),
   repeating-radial-gradient(circle,#171230 0 3px,#221d45 3px 6px)}
 @keyframes spin{to{transform:rotate(360deg)}}
+.discbox{display:flex;flex-direction:column;align-items:center;gap:.6em;max-width:100%}
+.disc .rec .art{position:absolute;left:50%;top:50%;width:70%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;object-fit:cover;background:#0d0a1c;box-shadow:0 0 0 3px #0d0a1c,0 0 0 4px rgba(255,255,255,.14)}
+.disc .rec .art[hidden]{display:none}
+.disc .rec .hole{position:absolute;left:50%;top:50%;width:6%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#0d0a1c;box-shadow:0 0 0 2px rgba(255,255,255,.22)}
+.disc:not(.has-art) .rec .hole{display:none}
+.disc.has-art span{display:grid;place-items:center;width:30%;aspect-ratio:1;border-radius:50%;background:rgba(13,10,28,.82);color:var(--gold);font-size:clamp(16px,4.4cqw,36px);box-shadow:0 0 0 2px var(--gold)}
+.disc.has-art[data-s=hot] span{color:var(--bad);box-shadow:0 0 0 2px var(--bad)}
+.disc.has-art[data-s=idle] span{display:none}
+.disc-cap{display:grid;gap:.15em;max-width:100%;font-size:clamp(14px,2.6cqw,22px);line-height:1.25}
+.disc-cap b{font-weight:900;letter-spacing:.04em;overflow-wrap:anywhere}
+.disc-cap small{color:var(--mute);font-weight:500;font-size:.72em;overflow-wrap:anywhere}
 .disc[data-s=wait] .rec,.disc[data-s=done] .rec{animation-play-state:paused}
 .disc[data-s=hot] .fg{stroke:var(--bad)}
 .disc span{position:relative;font-family:var(--display);font-size:clamp(26px,8.5cqw,70px);line-height:1;color:#1a1300}
@@ -204,10 +215,13 @@ details.card summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--m
     </div>
     <div class="mid">
       <div id="midText"></div>
-      <div class="disc" id="disc" hidden>
-        <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" cx="18" cy="18" r="17"/><circle class="fg" id="ring" cx="18" cy="18" r="17" pathLength="100"/></svg>
-        <i class="rec"></i>
-        <span id="clockNum"></span>
+      <div class="discbox" id="discBox" hidden>
+        <div class="disc" id="disc">
+          <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" cx="18" cy="18" r="17"/><circle class="fg" id="ring" cx="18" cy="18" r="17" pathLength="100"/></svg>
+          <i class="rec"><img class="art" id="discArt" alt="" hidden referrerpolicy="no-referrer"><b class="hole"></b></i>
+          <span id="clockNum"></span>
+        </div>
+        <div class="disc-cap"><b id="dcTitle"></b><small id="dcArtist"></small></div>
       </div>
     </div>
     <div class="lines" id="lines"></div>
@@ -294,6 +308,7 @@ details.card summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--m
       <label class="field wide" for="fLyrics">歌詞（一行一句，也可以直接貼帶時間的 LRC）<textarea id="fLyrics" rows="9"></textarea></label>
       <label class="field" for="fK">要接幾句<input id="fK" type="number" min="1" max="4" step="1"></label>
       <label class="field" for="fOff">字幕時間偏移（秒，字幕出現太早就填正數）<input id="fOff" type="number" step="0.1"></label>
+      <label class="field wide" for="fArt">封面圖片網址（選填，留空會自動找專輯封面）<input id="fArt" type="url" inputmode="url" placeholder="https://..." autocomplete="off"></label>
       <div class="field wide">
         <span>操作</span>
         <div class="song-actions" style="margin-top:0">
@@ -365,6 +380,17 @@ function pickLyrics(list,dur){
   if(!(dur>0))return c[0];
   return c.slice().sort((a,b)=>Math.abs((a.duration||0)-dur)-Math.abs((b.duration||0)-dur))[0];
 }
+function primaryArtist(a){return String(a||'').split(/\s*(?:feat\.?|ft\.?|featuring|&|\+|,|、|\/)\s*/i)[0].trim();}
+function pickArt(list,title,artist){
+  const t=String(title||'').trim(),a=primaryArtist(artist).toLowerCase();
+  const c=(Array.isArray(list)?list:[]).filter(x=>x&&typeof x.artworkUrl100==='string'&&x.artworkUrl100
+    &&String(x.trackName||'').includes(t)
+    &&(!a||String(x.artistName||'').toLowerCase().includes(a))
+    &&!/\blive\b|現場|伴奏|instrumental|karaoke/i.test(String(x.trackName||'')+' '+String(x.collectionName||'')));
+  if(!c.length)return '';
+  c.sort((x,y)=>String(x.releaseDate||'9999').localeCompare(String(y.releaseDate||'9999')));
+  return c[0].artworkUrl100.replace(/\/\d+x\d+(?:bb)?\.(jpg|png)$/i,'/600x600bb.$1');
+}
 /* PURE:END */
 
 const KEY='jiege-arena-v2';
@@ -388,21 +414,13 @@ function h(tag,attrs){
   return e;
 }
 
-const SAMPLE_ZH={id:'s1',title:'星期三的巷口',artist:'示範歌曲（原創歌詞）',url:'',c:6,k:2,lyrics:[
-'下班後的巷口亮著一盞燈','便利商店播著不知名的歌','我拿了兩杯熱奶茶','一杯給你一杯留給自己',
-'星期三的風吹過空蕩的街','路燈把影子拉得好長好長','如果明天也能這樣散步','就算下雨我也不會抱怨',
-'慢慢走慢慢走別急著回家','讓這一夜再長一點點','慢慢走慢慢走別說再見','熱奶茶涼了還有你的笑'].join('\n')};
-const SAMPLE_EN={id:'s2',title:'Paper Boats',artist:'Demo song (original lyrics)',url:'',c:4,k:2,lyrics:[
-"We folded paper boats from yesterday's news","Set them on the water, nothing left to lose",
-'The river took our wishes down the bend','And I kept waving like it was the end',
-'Float on, float on, little boats of mine','Carry what we meant to say in time',
-'Float on, float on, past the harbor light',"We'll find the shore before the night"].join('\n')};
 const DEMO={id:'s0',title:'愛我別走',artist:'張震嶽',url:'https://www.youtube.com/watch?v=rESSeWOnTnQ',videoId:'rESSeWOnTnQ',lyrics:'',times:null,offset:0,c:null,k:2};
+const DEMO2={id:'s3',title:'思念是一種病',artist:'張震嶽 feat. 蔡健雅',url:'https://www.youtube.com/watch?v=9ei1PUmDz98',videoId:'9ei1PUmDz98',lyrics:'',times:null,offset:0,c:null,k:2};
 const DEF_CFG={pts:10,hintCost:2,timer:10,hints:0,auto:0,showPrev:false,sound:true,style:'dash',autoTimer:true,autoReveal:true,lead:3,replay:true,cover:true};
 function zh(n){const d='零一二三四五六七八九';if(n<=10)return n===10?'十':d[n];if(n<20)return '十'+d[n-10];if(n<100)return d[Math.floor(n/10)]+'十'+(n%10?d[n%10]:'');return String(n);}
 const clone=o=>JSON.parse(JSON.stringify(o));
 
-let D={songs:[],players:[],active:0,sel:null,cfg:Object.assign({},DEF_CFG)};
+let D={songs:[],players:[],active:0,sel:null,mig:0,cfg:Object.assign({},DEF_CFG)};
 let S={tab:'stage',phase:'ready',idx:0,extra:0,fx:null,fresh:false,awarded:null,clock:null,sync:false,started:false,replaying:false,warned:false,t0:0,note:''};
 let timerId=null,autoId=null,editId=null,songSig='',delArm=null;
 
@@ -473,6 +491,7 @@ function renderStage(){
     sel.replaceChildren.apply(sel,D.songs.map(x=>h('option',{value:x.id,selected:x.id===(s&&s.id)},x.title||'（未命名）')));
   }
   syncPlayerCard(s);
+  ensureArt(s);
   const lines=$('#lines'),mid=$('#midText');
   lines.className='lines'+(S.fx?' fx-'+S.fx:'');
   lines.replaceChildren();mid.replaceChildren();
@@ -534,11 +553,36 @@ function renderStage(){
   renderClock();renderJudge();
   S.fx=null;S.fresh=false;
 }
+const artTried=new Set();
+function artSrc(x){return x?(x.art||(x.videoId?'https://i.ytimg.com/vi/'+x.videoId+'/hqdefault.jpg':'')):'';}
+async function ensureArt(x){
+  if(!x||x.art||x.artManual||artTried.has(x.id)||!(x.title||'').trim())return;
+  artTried.add(x.id);
+  const enc=encodeURIComponent,term=(x.title||'')+' '+primaryArtist(x.artist);
+  let url='';
+  try{
+    for(const cc of ['&country=tw','']){
+      const r=await fetch('https://itunes.apple.com/search?entity=song&limit=25&term='+enc(term)+cc);
+      if(!r.ok)continue;
+      const j=await r.json();
+      url=pickArt(j&&j.results,x.title,x.artist);
+      if(url)break;
+    }
+  }catch(e){}
+  if(url&&!x.artManual){x.art=url;save();}
+  if(curSong()===x)renderClock();
+}
 function renderClock(){
-  const disc=$('#disc'),num=$('#clockNum'),ring=$('#ring');
-  if(S.phase==='play'){disc.hidden=false;disc.dataset.s='idle';num.textContent='♪';ring.style.strokeDashoffset='100';return;}
-  if(S.phase!=='mask'){disc.hidden=true;return;}
-  disc.hidden=false;
+  const x=curSong(),box=$('#discBox'),disc=$('#disc'),num=$('#clockNum'),ring=$('#ring'),img=$('#discArt');
+  const src=artSrc(x);
+  if(!src){img.removeAttribute('src');img.hidden=true;}
+  else if(img.getAttribute('src')!==src){img.hidden=false;img.src=src;}
+  disc.classList.toggle('has-art',!!src&&!img.hidden);
+  $('#dcTitle').textContent=x?x.title||'':'';
+  $('#dcArtist').textContent=x?x.artist||'':'';
+  if(S.phase==='play'){box.hidden=false;disc.dataset.s='idle';num.textContent='♪';ring.style.strokeDashoffset='100';return;}
+  if(S.phase!=='mask'){box.hidden=true;return;}
+  box.hidden=false;
   const total=Math.max(1,D.cfg.timer);
   if(!S.clock){disc.dataset.s='wait';num.textContent=String(total);ring.style.strokeDashoffset='0';return;}
   const left=S.clock.left;
@@ -615,7 +659,7 @@ function syncPlayerCard(s){
 async function lookupLyrics(s){
   const enc=encodeURIComponent;
   const urls=[
-    'https://lrclib.net/api/search?track_name='+enc(s.title||'')+'&artist_name='+enc(s.artist||''),
+    'https://lrclib.net/api/search?track_name='+enc(s.title||'')+'&artist_name='+enc(primaryArtist(s.artist)),
     'https://lrclib.net/api/search?q='+enc((s.title||'')+' '+(s.artist||''))
   ];
   let list=[];
@@ -804,6 +848,7 @@ function loadEditor(){
   $('#fLyrics').value=s.lyrics||'';
   $('#fK').value=clampSong(s).k;
   $('#fOff').value=s.offset||0;
+  $('#fArt').value=s.artManual?(s.art||''):'';
   $('#findNote').textContent='';
   renderLineList();
 }
@@ -891,8 +936,14 @@ function wire(){
     const b=e.target.closest('.song-item');if(!b)return;
     editId=b.dataset.id;delArm=null;$('#btnDel').textContent='刪除';renderSongList();loadEditor();
   });
-  $('#fTitle').addEventListener('input',e=>{const s=edSong();if(!s)return;s.title=e.target.value;save();renderSongList();});
-  $('#fArtist').addEventListener('input',e=>{const s=edSong();if(!s)return;s.artist=e.target.value;save();renderSongList();});
+  $('#fTitle').addEventListener('input',e=>{const s=edSong();if(!s)return;s.title=e.target.value;if(!s.artManual){s.art='';artTried.delete(s.id);}save();renderSongList();});
+  $('#fArtist').addEventListener('input',e=>{const s=edSong();if(!s)return;s.artist=e.target.value;if(!s.artManual){s.art='';artTried.delete(s.id);}save();renderSongList();});
+  $('#fArt').addEventListener('input',e=>{
+    const s=edSong();if(!s)return;
+    const v=e.target.value.trim();
+    if(v){s.art=v;s.artManual=true;}else{s.art='';s.artManual=false;artTried.delete(s.id);}
+    save();
+  });
   $('#fUrl').addEventListener('input',e=>{const s=edSong();if(!s)return;s.url=e.target.value.trim();s.videoId=videoIdFromUrl(s.url);save();});
   $('#fLyrics').addEventListener('input',e=>{
     const s=edSong();if(!s)return;
@@ -919,6 +970,12 @@ function wire(){
     if(edSong()!==s)return;
     if(r.ok){$('#fLyrics').value=s.lyrics;$('#fK').value=s.k;note.textContent='找到 '+r.n+' 句同步歌詞。';renderLineList();}
     else note.textContent=r.err==='network'?'連不上歌詞庫。':'找不到同步歌詞，可以自己貼。';
+  });
+  $('#discArt').addEventListener('error',()=>{
+    const x=curSong();
+    if(x&&x.art&&!x.artManual){x.art='';save();}
+    else $('#discArt').hidden=true;
+    renderClock();
   });
   $('#offM').addEventListener('click',()=>nudge(-0.5));
   $('#offP').addEventListener('click',()=>nudge(0.5));
@@ -974,11 +1031,16 @@ function start(data){
   let d=data&&data.D;
   if(!d){try{const raw=localStorage.getItem(KEY);if(raw)d=JSON.parse(raw);}catch(e){}}
   if(d&&Array.isArray(d.songs)){
-    D.songs=d.songs;D.sel=d.sel;D.active=d.active||0;
+    D.songs=d.songs;D.sel=d.sel;D.active=d.active||0;D.mig=d.mig||0;
     D.players=Array.isArray(d.players)&&d.players.length?d.players:null;
     D.cfg=Object.assign({},DEF_CFG,d.cfg||{});
   }else{
-    D.songs=[clone(DEMO),clone(SAMPLE_ZH),clone(SAMPLE_EN)];D.sel='s0';
+    D.songs=[clone(DEMO),clone(DEMO2)];D.sel='s0';D.mig=1;
+  }
+  if(D.mig<1){
+    D.songs=D.songs.filter(x=>!((x.id==='s1'||x.id==='s2')&&/^(示範歌曲|Demo song)/.test(x.artist||'')));
+    if(!D.songs.some(x=>x.id==='s3'||x.videoId===DEMO2.videoId))D.songs.push(clone(DEMO2));
+    D.mig=1;save();
   }
   if(!D.players||!D.players.length)D.players=[{id:'p1',name:'A 組',score:0},{id:'p2',name:'B 組',score:0}];
   if(D.active>=D.players.length)D.active=0;
