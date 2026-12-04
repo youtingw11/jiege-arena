@@ -263,7 +263,7 @@ ul,ol{padding:0;list-style:none}
       <div class="r-top">
         <div class="no-row"><span id="sNo"></span><span class="lvpill" id="sLv" hidden></span></div>
         <div class="chips">
-          <span class="count" id="sCount" hidden><small>倒數</small><b id="sCountN">3</b><small>句</small></span>
+          <span class="count" id="sCount" hidden><small>倒數</small><b id="sCountN">3</b><small id="sCountU">句</small></span>
           <span class="chip phase" id="sPhase"></span>
         </div>
       </div>
@@ -681,7 +681,7 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 function zh(n){const d='零一二三四五六七八九';if(n<=10)return n===10?'十':d[n];if(n<20)return '十'+d[n-10];if(n<100)return d[Math.floor(n/10)]+'十'+(n%10?d[n%10]:'');return String(n);}
 
 let D={songs:[],sel:null,mig:0,done:{},last:{}};
-let S={tab:'stage',intro:true,phase:'ready',idx:0,fx:null,sync:false,started:false,replaying:false,warned:false,t0:0,note:'',flash:'',ch:null,chOn:false,zy:null,zyOn:false,count:-1};
+let S={tab:'stage',intro:true,phase:'ready',idx:0,fx:null,sync:false,started:false,replaying:false,warned:false,t0:0,note:'',flash:'',ch:null,chOn:false,zy:null,zyOn:false,count:-1,sec:0};
 let editId=null,songSig='',delArm=null,clearArm=false,lastAns=-1,zyBusy=false;
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
@@ -712,13 +712,27 @@ function targets(s){
   const L=splitLyrics(s.lyrics),cl=clampSong(s);
   return {L,c:cl.c,n:cl.n,i0:cl.i0,line:L[cl.c]||''};
 }
+/* top-right "倒數 N 句"; on the last sung line it switches to seconds: 倒數 3 秒 → 2 → 1, then the blank appears */
+function paintCount(bump){
+  const box=$('#sCount'),showSec=S.count===1&&S.sec>0;
+  $('#sCountN').textContent=String(showSec?S.sec:S.count);
+  $('#sCountU').textContent=showSec?'秒':'句';
+  if(bump){box.classList.remove('tick');void box.offsetWidth;box.classList.add('tick');}
+}
 function setCount(n){
   const box=$('#sCount');
-  if(n==null){box.hidden=true;S.count=-1;return;}
+  if(n==null){box.hidden=true;S.count=-1;S.sec=0;return;}
   box.hidden=false;
-  $('#sCountN').textContent=String(n);
   box.classList.toggle('last',n===1);
-  if(S.count!==n){box.classList.remove('tick');void box.offsetWidth;box.classList.add('tick');S.count=n;}
+  const changed=S.count!==n;
+  S.count=n;
+  if(n!==1)S.sec=0;
+  paintCount(changed);
+}
+function setSec(sec){
+  if(S.sec===sec)return;
+  S.sec=sec;
+  if(!$('#sCount').hidden&&S.count===1)paintCount(true);
 }
 function renderLevels(){
   const s=curSong();
@@ -1046,7 +1060,9 @@ function tick(){
     }
     const i=Math.max(T.i0,Math.min(lineAt(s.times,off,ct),T.c-1));
     if(i!==S.idx){S.idx=i;renderStage();}
-    if(ct>=s.times[T.c]+off-0.12)enterMask();
+    const left=s.times[T.c]+off-0.12-ct;
+    setSec(i===T.c-1&&left>0&&left<=3?Math.ceil(left):0);
+    if(left<=0)enterMask();
   }else if(S.phase==='reveal'&&S.replaying){
     const end=(T.c+1<s.times.length)?s.times[T.c+1]+off:s.times[T.c]+off+8;
     if(ct>=end){S.replaying=false;pauseYT();}
