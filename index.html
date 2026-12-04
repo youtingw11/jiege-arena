@@ -626,7 +626,7 @@ function pickArt(list,title,artist){
 /* PURE:END */
 
 const KEY='jiege-arena-v2';
-const MIG=4;
+const MIG=5;
 const EASY_N=18; // the first 18 songs of the playlist are 簡單, the rest 困難
 const $=(s,r)=>(r||document).querySelector(s);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -652,7 +652,7 @@ function h(tag,attrs){
 /* The party playlist. Only pointers live here: a YouTube video, a LRCLIB record id, and the blank line number.
    The lyrics themselves are fetched from LRCLIB in the browser and never stored in this repo. */
 const PL=[
-['月牙灣','F.I.R. 飛兒樂團','BvDSuXBE-yY',17512647,15],
+['月牙灣','F.I.R. 飛兒樂團','BvDSuXBE-yY',9592296,14],
 ['下一個天亮','郭靜','7dp-Zi7cZVc',14668473,11],
 ['當你孤單你會想起誰','張棟樑','FIQstRobWBg',30269076,15],
 ['手心的薔薇','林俊傑、G.E.M.','onYP5u0b3yw',16807928,10],
@@ -1459,6 +1459,16 @@ function start(data){
     // v3 -> v4: five lead lines instead of three, so the one song whose blank sat at line 3 moves to line 5
     D.songs.forEach(x=>{if(x.videoId==='XBEL5r6puCs'&&x.c===3)x.c=5;});
     D.mig=4;save();
+  }
+  if(D.mig<5){
+    // v4 -> v5: 月牙灣 was pinned to a LRCLIB record that holds some other song's words. Point it at the right record and drop
+    // whatever was fetched from the wrong one (words, timing, the blank line, the offset and the wrong options built on them)
+    D.songs.forEach(x=>{
+      if(x.videoId!=='BvDSuXBE-yY'||x.lrcId!==17512647)return;
+      x.lrcId=9592296;x.lyrics='';x.times=null;x.offset=0;x.c=14;
+      delete x.wrong;delete x.wrongC;x.wrongM=false;
+    });
+    D.mig=5;save();
   }
   D.songs.forEach(x=>{if(x.lv!=='e'&&x.lv!=='h')x.lv='e';});
   D.songs.forEach(x=>{if(x.lyrics&&x.wrong===undefined)fillWrong(x);});save();
