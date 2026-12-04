@@ -211,6 +211,12 @@ body.drawer-open{padding-right:var(--dw)}
 .song-item span{font-size:12px;color:var(--mute)}
 .song-item i{font-style:normal;color:var(--amber);font-size:12px;margin-left:.4em}
 .song-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.syncbox{border:1px solid var(--line);border-radius:12px;background:var(--ink);padding:9px 12px;margin-bottom:12px}
+.syncbox summary{cursor:pointer;font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.syncbox summary b{font-size:12px;color:var(--mute);font-weight:700}
+.syncbody{display:grid;gap:10px;margin-top:10px}
+.syncbody .song-actions{margin-top:0}
+#syncNote.bad{color:var(--pink)}
 .form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .form .wide{grid-column:1/-1}
 .hint-text{font-size:13px;color:var(--mute)}
@@ -326,6 +332,23 @@ body.drawer-open{padding-right:var(--dw)}
   <div class="drawer-b">
     <section id="paneLib" hidden>
       <div class="card-h"><h2>資料庫（所有歌）</h2><button type="button" class="btn sm" id="btnAddSong">＋ 新增歌曲</button></div>
+      <details class="syncbox" id="syncBox">
+        <summary>☁ 雲端同步（Google 雲端硬碟）<b id="syncState">未連線</b></summary>
+        <div class="syncbody">
+          <label class="field" for="syncUrl">腳本網址（Apps Script 部署後給的那串）<input id="syncUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec"></label>
+          <label class="field" for="syncTok">密語<input id="syncTok" type="password" autocomplete="off"></label>
+          <div class="song-actions">
+            <button type="button" class="btn sm" id="btnSyncSave">儲存並同步</button>
+            <button type="button" class="btn sm" id="btnSyncNow">立即同步</button>
+            <button type="button" class="btn sm bad" id="btnSyncOff">中斷連線</button>
+          </div>
+          <div class="song-actions" id="syncChoice" hidden>
+            <button type="button" class="btn sm" id="btnUseCloud">用雲端的覆蓋這台</button>
+            <button type="button" class="btn sm" id="btnUseLocal">用這台的覆蓋雲端</button>
+          </div>
+          <p class="hint-text" id="syncNote"></p>
+        </div>
+      </details>
       <ul id="songList"></ul>
     </section>
     <section id="paneSong">
@@ -695,11 +718,21 @@ function numInLevel(x){return levelList(lvOf(x)).indexOf(x)+1;}
 const clone=o=>JSON.parse(JSON.stringify(o));
 function zh(n){const d='零一二三四五六七八九';if(n<=10)return n===10?'十':d[n];if(n<20)return '十'+d[n-10];if(n<100)return d[Math.floor(n/10)]+'十'+(n%10?d[n%10]:'');return String(n);}
 
-let D={songs:[],sel:null,mig:0,done:{},last:{}};
+let D={songs:[],sel:null,mig:0,done:{},last:{},ts:0};
 let S={tab:'stage',intro:true,phase:'ready',idx:0,fx:null,sync:false,started:false,replaying:false,warned:false,t0:0,note:'',flash:'',ch:null,chOn:false,zy:null,zyOn:false,count:-1,sec:0};
 let songSig='',delArm=null,clearArm=false,lastAns=-1,zyBusy=false,drawerSong='',soonT=null;
 
-function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
+/* D.ts is the time of the last real change (it only moves when the saved content differs), so a sync can tell which copy is newer */
+let lastSig='';
+const snapshot=()=>({songs:D.songs,sel:D.sel,mig:D.mig,done:D.done,last:D.last});
+function save(){
+  try{
+    const sig=JSON.stringify(snapshot());
+    if(sig!==lastSig){lastSig=sig;D.ts=Date.now();}
+    localStorage.setItem(KEY,JSON.stringify(D));
+  }catch(e){}
+  schedulePush();
+}
 function curSong(){return D.songs.find(s=>s.id===D.sel)||D.songs[0]||null;}
 /* the drawer always edits the song that is on stage */
 function edSong(){return S.intro?null:curSong();}
@@ -1011,7 +1044,7 @@ async function doLookup(s){
   save();
   return {ok:true,n:lines.length};
 }
-let preloading=false;
+let preloading=false,preloaded=false;
 async function preloadAll(){
   if(preloading)return;
   preloading=true;
@@ -1022,7 +1055,8 @@ async function preloadAll(){
     if(drawerOpen()&&!$('#paneLib').hidden)renderSongList();
     await sleep(250);
   }
-  preloading=false;
+  preloading=false;preloaded=true;
+  if(drawerOpen()&&!$('#paneLib').hidden)renderSongList();
 }
 
 async function beginPlay(){
@@ -1209,7 +1243,7 @@ function renderSongList(){
     items.push(h('li',{class:'grp'},LV[lv]+'（'+l.length+' 首）'));
     l.forEach((x,i)=>items.push(h('li',null,
       h('button',{type:'button',class:'song-item'+(!S.intro&&x.id===D.sel?' on':''),'data-id':x.id},
-        h('b',null,(i+1)+'. '+(x.title||'（未命名）'),x.times&&x.times.length?null:h('i',null,'無歌詞'),D.done[x.id]?h('em',null,'已唱'):null),
+        h('b',null,(i+1)+'. '+(x.title||'（未命名）'),x.times&&x.times.length||!preloaded?null:h('i',null,'無歌詞'),D.done[x.id]?h('em',null,'已唱'):null),
         h('span',null,x.artist||'—')))));
   });
   ul.replaceChildren.apply(ul,items);
@@ -1269,6 +1303,112 @@ function setCut(r){
   s.c=r;if(!s.wrongM)fillWrong(s,true);save();renderLineList();loadWrongInputs();
   reset();renderStage();
 }
+/* ---------- cloud sync (a Google Apps Script web app that keeps one state.json in a Drive folder) ---------- */
+const SKEY='jiege-arena-sync';
+let SY={url:'',tok:'',ts:0},syncT=null,syncBusy=false,syncDirty=false,syncReady=false,syncPending=null,syncMsg='',syncBad=false;
+function loadSync(){try{const r=JSON.parse(localStorage.getItem(SKEY)||'null');if(r&&r.url&&r.tok)SY={url:String(r.url),tok:String(r.tok),ts:Number(r.ts)||0};}catch(e){}}
+function saveSync(){try{if(SY.url&&SY.tok)localStorage.setItem(SKEY,JSON.stringify(SY));else localStorage.removeItem(SKEY);}catch(e){}}
+function syncOn(){return !!(SY.url&&SY.tok);}
+function hhmm(){const t=new Date();return String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');}
+function renderSync(){
+  const st=$('#syncState'),n=$('#syncNote');
+  if(!st)return;
+  st.textContent=!syncOn()?'未連線':(syncBad?'有問題':(syncReady?'已連線':'連線中…'));
+  n.textContent=syncMsg;n.classList.toggle('bad',syncBad);
+  $('#syncChoice').hidden=!syncPending;
+}
+function setSyncNote(msg,bad){syncMsg=msg||'';syncBad=!!bad;renderSync();}
+async function syncCall(action,extra){
+  const ctl=typeof AbortController==='function'?new AbortController():null;
+  const to=setTimeout(()=>{if(ctl)ctl.abort();},25000);
+  try{
+    const r=await fetch(SY.url,{method:'POST',redirect:'follow',signal:ctl?ctl.signal:undefined,body:JSON.stringify(Object.assign({token:SY.tok,action:action},extra||{}))});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    return await r.json();
+  }finally{clearTimeout(to);}
+}
+function schedulePush(){
+  if(!syncOn())return;
+  syncDirty=true;clearTimeout(syncT);
+  if(syncReady)syncT=setTimeout(pushNow,3000);
+}
+async function pushNow(){
+  if(!syncOn()||!syncReady||syncBusy||!syncDirty)return;
+  syncBusy=true;syncDirty=false;
+  const ts=D.ts;
+  try{
+    const j=await syncCall('put',{ts:ts,state:snapshot()});
+    if(!j||!j.ok)throw new Error(j&&j.error||'?');
+    SY.ts=ts;saveSync();setSyncNote('已同步到雲端（'+hhmm()+'）');
+  }catch(e){
+    syncDirty=true;setSyncNote('這次沒傳上去（'+(e&&e.message||'連線問題')+'），資料還在這台裝置，下次改動或按「立即同步」會再試。',true);
+  }finally{syncBusy=false;}
+  if(syncDirty&&!syncBad&&syncOn())schedulePush();
+}
+function adoptCloud(j){
+  try{
+    const ts=Number(j.ts)||0;
+    localStorage.setItem(KEY,JSON.stringify(Object.assign({},j.state,{ts:ts})));
+    SY.ts=ts;saveSync();
+    setSyncNote('已載入雲端的資料，重新整理中…');
+    location.reload();
+  }catch(e){setSyncNote('載入雲端資料失敗。',true);}
+}
+async function syncPull(mode){
+  if(!syncOn()||syncBusy)return;
+  syncBusy=true;syncPending=null;setSyncNote('同步中…');
+  let j=null;
+  try{j=await syncCall('get');}
+  catch(e){syncBusy=false;setSyncNote('連不上雲端，資料先存在這台裝置；有網路時按「立即同步」。',true);return;}
+  syncBusy=false;
+  if(!j||!j.ok){setSyncNote(j&&j.error==='token'?'密語不對。':'雲端回應有問題'+(j&&j.error?'（'+j.error+'）':'')+'。',true);return;}
+  const has=!j.empty&&j.state&&Array.isArray(j.state.songs),rTs=Number(j.ts)||0;
+  if(!has){
+    // nothing up there yet: this device's copy becomes the cloud copy
+    syncReady=true;if(!D.ts){D.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
+    syncDirty=true;await pushNow();return;
+  }
+  const same=JSON.stringify({songs:j.state.songs,sel:j.state.sel,mig:j.state.mig,done:j.state.done,last:j.state.last})===JSON.stringify(snapshot());
+  if(same){syncReady=true;SY.ts=rTs;saveSync();setSyncNote('已是最新（'+hhmm()+'）');return;}
+  if(SY.ts===0){
+    // first time this device meets the cloud copy and they differ: the person decides, nothing is overwritten before that
+    syncPending=j;setSyncNote('雲端和這台的資料不一樣，選一邊當作標準：');return;
+  }
+  if(rTs>D.ts){
+    if(mode==='auto'&&!S.intro){setSyncNote('雲端有較新的資料（另一台裝置改的）。按「立即同步」載入，頁面會重新整理，目前這首會中斷。',true);return;}
+    adoptCloud(j);return;
+  }
+  if(rTs<D.ts){syncReady=true;syncDirty=true;await pushNow();return;}
+  syncReady=true;SY.ts=rTs;saveSync();setSyncNote('已是最新（'+hhmm()+'）');
+}
+function wireSync(){
+  $('#btnSyncSave').addEventListener('click',()=>{
+    const url=$('#syncUrl').value.trim(),tok=$('#syncTok').value.trim();
+    if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(url)){setSyncNote('網址要是 https://script.google.com/ 開頭的那一串。',true);return;}
+    if(!tok){setSyncNote('密語還沒填。',true);return;}
+    SY={url:url,tok:tok,ts:(SY.url===url&&SY.tok===tok)?SY.ts:0};saveSync();syncReady=false;
+    syncPull('manual');
+  });
+  $('#btnSyncNow').addEventListener('click',()=>{if(!syncOn()){setSyncNote('先填網址和密語，按「儲存並同步」。',true);return;}syncPull('manual');});
+  $('#btnSyncOff').addEventListener('click',()=>{
+    clearTimeout(syncT);SY={url:'',tok:'',ts:0};saveSync();syncReady=false;syncPending=null;syncDirty=false;
+    $('#syncUrl').value='';$('#syncTok').value='';setSyncNote('已中斷連線，資料留在這台裝置。');
+  });
+  $('#btnUseCloud').addEventListener('click',()=>{if(syncPending)adoptCloud(syncPending);});
+  $('#btnUseLocal').addEventListener('click',()=>{
+    if(!syncPending)return;
+    syncPending=null;syncReady=true;D.ts=Date.now();try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}
+    syncDirty=true;pushNow();
+  });
+  window.addEventListener('online',()=>{if(syncOn()&&!syncReady&&!syncPending)syncPull('auto');});
+}
+function startSync(){
+  loadSync();
+  $('#syncUrl').value=SY.url;$('#syncTok').value=SY.tok;
+  renderSync();
+  if(syncOn())syncPull('auto');
+}
+
 /* ---------- the song drawer ---------- */
 function drawerOpen(){return !$('#drawer').hidden;}
 function showPane(name){
@@ -1431,8 +1571,9 @@ function wire(){
 function start(data){
   let d=data&&data.D;
   if(!d){try{const raw=localStorage.getItem(KEY);if(raw)d=JSON.parse(raw);}catch(e){}}
-  if(d&&Array.isArray(d.songs)){D.songs=d.songs;D.sel=d.sel;D.mig=d.mig||0;D.done=d.done||{};D.last=d.last||{};}
+  if(d&&Array.isArray(d.songs)){D.songs=d.songs;D.sel=d.sel;D.mig=d.mig||0;D.done=d.done||{};D.last=d.last||{};D.ts=Number(d.ts)||0;}
   else{D.songs=PL.map(plSong);D.sel=D.songs[0].id;D.mig=MIG;save();}
+  lastSig=JSON.stringify(snapshot());
   if(D.mig<2){
     // v1 -> v2: swap the two demo songs for the party playlist, keep anything the host added themselves
     const old=D.songs,oldSel=old.find(x=>x.id===D.sel);
@@ -1474,7 +1615,7 @@ function start(data){
   D.songs.forEach(x=>{if(x.lyrics&&x.wrong===undefined)fillWrong(x);});save();
   if(!D.songs.some(s=>s.id===D.sel))D.sel=D.songs.length?D.songs[0].id:null;
   window.addEventListener('resize',()=>{fitLines();fitTitle();});
-  wire();render();setInterval(tick,100);
+  wire();wireSync();render();setInterval(tick,100);startSync();
   getPinyin();
   setTimeout(()=>{preloadAll();},600);
 }
