@@ -57,7 +57,7 @@ ul,ol{padding:0;list-style:none}
 
 /* stage: the big screen is split 1 : 2. Left is the record, right is "第 N 首", the song name and the four lines. */
 .stage{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:16px 20px 28px;max-width:1760px;margin:0 auto;align-items:start}
-.screen{container-type:inline-size;position:relative;overflow:hidden;isolation:isolate;min-height:clamp(500px,76vh,740px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;gap:clamp(16px,3.4vw,44px);padding:clamp(20px,3.2vw,40px);border:1px solid #3a3372;border-radius:24px;
+.screen{container-type:inline-size;position:relative;overflow:hidden;isolation:isolate;min-height:clamp(500px,76vh,740px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-rows:minmax(0,1fr) auto;align-items:center;gap:clamp(16px,3.4vw,44px);padding:clamp(20px,3.2vw,40px);border:1px solid #3a3372;border-radius:24px;
   background:
     radial-gradient(60% 50% at 50% 0%,rgba(139,92,246,.45) 0%,transparent 70%),
     radial-gradient(40% 40% at 90% 100%,rgba(255,95,162,.18) 0%,transparent 70%),
@@ -89,25 +89,41 @@ ul,ol{padding:0;list-style:none}
 .count small{font-size:15px}
 .count b{font:400 clamp(28px,5.6cqw,52px)/1 var(--display);color:#fff;text-shadow:0 0 .4em rgba(255,200,61,.9)}
 .count.tick b{animation:bump .45s cubic-bezier(.2,.9,.3,1.4)}
+/* the time to answer: starts when the blank line appears */
+.timer{--p:1;position:relative;display:inline-flex;align-items:baseline;justify-content:center;gap:.35em;min-width:6.2em;padding:4px 18px 9px;border-radius:16px;border:2px solid var(--pink);background:rgba(255,95,162,.12);color:var(--pink);font-weight:900;letter-spacing:.06em;overflow:hidden}
+.timer[hidden]{display:none}
+.timer small{font-size:15px}
+.timer b{min-width:1.3em;text-align:center;font:400 clamp(28px,5.6cqw,52px)/1 var(--display);color:#fff;text-shadow:0 0 .4em rgba(255,95,162,.9)}
+.timer::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:calc(var(--p)*100%);background:linear-gradient(90deg,var(--pink),var(--amber))}
+.timer.tick b{animation:bump .45s cubic-bezier(.2,.9,.3,1.4)}
+.timer.warn{border-color:#ff5252;color:#ff8a80;animation:pulse 1s ease-in-out infinite}
+.timer.done{border-color:#ff5252;background:rgba(255,82,82,.25);color:#fff;animation:none}
+.timer.done small{display:none}
+.timer.done b{font-size:clamp(20px,3.6cqw,36px);letter-spacing:.08em}
+.timer.done::after{width:0}
 @keyframes bump{from{transform:scale(1.7);opacity:.2}to{transform:none;opacity:1}}
 
 .pane-l{display:grid;place-items:center;min-width:0}
-.pane-r{display:flex;flex-direction:column;justify-content:center;gap:clamp(10px,1.8cqw,24px);min-width:0;align-self:stretch}
+.pane-r{display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(10px,1.8cqw,24px);min-width:0;align-self:stretch}
+.t-group{display:flex;flex-direction:column;gap:.3em}
+.artist{font-size:clamp(16px,2.6cqw,30px);font-weight:700;letter-spacing:.14em;color:var(--mute)}
+.artist:empty{display:none}
+.lyric-zone{grid-column:1/-1;align-self:end;min-width:0;padding-top:clamp(12px,2cqw,26px);border-top:1px solid rgba(255,255,255,.09)}
 .r-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;min-height:2.2em}
 .no-row{display:flex;align-items:center;gap:14px;font-weight:900;font-size:clamp(18px,3.2cqw,34px);letter-spacing:.16em;color:var(--gold);text-shadow:0 0 .6em rgba(255,200,61,.45)}
 .lvpill{--lc:var(--mute);font-size:.5em;letter-spacing:.14em;padding:.2em .85em;border-radius:999px;border:2px solid var(--lc);color:var(--lc);text-shadow:none}
 .lvpill[data-lv=e]{--lc:var(--good)}
 .lvpill[data-lv=h]{--lc:var(--pink)}
 .big-title{font-size:clamp(36px,8.4cqw,104px);font-weight:900;line-height:1.1;letter-spacing:.04em;text-wrap:balance;overflow-wrap:anywhere;color:#fff;text-shadow:0 .05em 0 rgba(0,0,0,.55),0 0 .55em rgba(139,92,246,.75)}
-.lines{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;gap:.28em;min-height:calc(4 * 1.5em + .84em);font-size:clamp(18px,3.7cqw,42px);font-weight:900;line-height:1.3;perspective:700px}
+.lines{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:1.45em;white-space:nowrap;text-align:center;font-size:clamp(24px,5cqw,64px);font-weight:900;line-height:1.3;perspective:700px}
+.lines .ln.mask{flex-wrap:nowrap;justify-content:center}
+.lines .c{flex:none}
 .ln{max-width:100%}
 .ln .t{overflow-wrap:anywhere;color:#fff;text-shadow:0 .05em 0 rgba(0,0,0,.55),0 0 .6em rgba(139,92,246,.8)}
-.ln.past{opacity:.62;font-weight:700}
 .ln.cur .t{display:inline-block;animation:lineIn .28s ease}
 @keyframes lineIn{from{opacity:0;transform:translateY(.25em)}to{opacity:1;transform:none}}
 .empty,.intro-hint{color:var(--mute);font-size:clamp(16px,2.4cqw,26px);font-weight:700;letter-spacing:.05em}
 .screen[data-ch=on] .big-title{font-size:clamp(28px,6cqw,72px)}
-.screen[data-ch=on] .lines{font-size:clamp(15px,2.8cqw,32px)}
 
 /* the record */
 .disc{position:relative;width:100%;max-width:340px;aspect-ratio:1;display:grid;place-items:center;filter:drop-shadow(0 0 1.2em rgba(139,92,246,.55))}
@@ -172,9 +188,15 @@ ul,ol{padding:0;list-style:none}
 .btn.bad{color:var(--bad);border-color:rgba(255,107,122,.5);background:rgba(255,107,122,.12)}
 .btn.sm{padding:5px 10px;font-size:13px;border-radius:9px}
 .back-row{margin-top:10px}
+.reset-done{margin-top:10px;width:100%}
+.wrong-box{margin:12px 0 4px;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.18)}
+.wrong-box .form{margin-top:0}
+.cd-row{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
+.cd-row .field{flex:1;min-width:0}
 .back-row .btn{width:100%}
 .keys{margin-top:10px;font-size:12px;color:var(--mute)}
-.note{margin-top:8px;font-size:13px;color:var(--mute);min-height:1.3em}
+.note{margin-top:8px;font-size:13px;color:var(--mute)}
+.note:empty{display:none}
 
 /* the two chances */
 .chance-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -218,7 +240,7 @@ ul,ol{padding:0;list-style:none}
   .form{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:760px){
-  .screen{grid-template-columns:minmax(0,1fr);min-height:0}
+  .screen{grid-template-columns:minmax(0,1fr);grid-template-rows:none;min-height:0}
   .disc{max-width:150px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -253,13 +275,19 @@ ul,ol{padding:0;list-style:none}
       <div class="r-top">
         <div class="no-row"><span id="sNo"></span><span class="lvpill" id="sLv" hidden></span></div>
         <div class="chips">
+          <span class="timer" id="sTimer" hidden><small>接歌</small><b id="sTimerN">5</b><small>秒</small></span>
           <span class="count" id="sCount" hidden><small>倒數</small><b id="sCountN">3</b><small>句</small></span>
           <span class="chip phase" id="sPhase"></span>
         </div>
       </div>
-      <h1 class="big-title" id="sTitle"></h1>
-      <div class="lines" id="lines"></div>
+      <div class="t-group">
+        <h1 class="big-title" id="sTitle"></h1>
+        <p class="artist" id="sArtist"></p>
+      </div>
       <div class="choices" id="choices" hidden></div>
+    </div>
+    <div class="lyric-zone">
+      <div class="lines" id="lines"></div>
     </div>
   </section>
 
@@ -270,12 +298,18 @@ ul,ol{padding:0;list-style:none}
         <button type="button" class="btn sm" id="btnReset">重來</button>
       </div>
       <a class="link" id="musicLink" href="#" target="_blank" rel="noopener noreferrer" hidden>在 YouTube 開啟 ↗</a>
-      <p class="lib" id="libNote"></p>
+      <button type="button" class="btn sm reset-done" id="btnResetDone">↺ 重置已唱紀錄</button>
     </div>
 
     <div class="card">
       <button type="button" class="btn primary" id="btnPrimary">開始</button>
       <div class="back-row"><button type="button" class="btn" id="btnBack">上一步</button></div>
+      <div class="cd-row">
+        <label class="field" for="cdSel">接歌倒數
+          <select id="cdSel"><option value="0">關閉</option><option value="5">5 秒</option><option value="10">10 秒</option><option value="15">15 秒</option><option value="20">20 秒</option><option value="30">30 秒</option></select>
+        </label>
+        <button type="button" class="btn sm" id="btnCd">↻ 重新倒數</button>
+      </div>
       <button type="button" class="btn reroll" id="btnPlayNow" hidden>▶ 沒聲音？按這裡播放</button>
       <p class="note" id="statusNote"></p>
       <p class="keys">鍵盤：空白鍵 下一步，← 上一步</p>
@@ -324,7 +358,15 @@ ul,ol{padding:0;list-style:none}
       </div>
     </div>
     <p class="hint-text" id="lineMeta" style="margin-top:14px"></p>
-    <p class="hint-text">點一句歌詞，那一句就會變成星星（挖空處）。紫色的是先唱給大家聽的前三句。</p>
+    <p class="hint-text">點一句歌詞，那一句就會變成星星（挖空處）。紫色的是先唱給大家聽的前五句。</p>
+    <div class="wrong-box" id="wrongBox" hidden>
+      <div class="card-h"><h2>三選一的錯誤選項（針對挖空的那一句）</h2><button type="button" class="btn sm" id="btnWAuto">↻ 重新自動填入</button></div>
+      <div class="form">
+        <label class="field" for="fW1">錯誤選項 1<input id="fW1" type="text" autocomplete="off"></label>
+        <label class="field" for="fW2">錯誤選項 2<input id="fW2" type="text" autocomplete="off"></label>
+      </div>
+      <p class="hint-text" id="wMeta"></p>
+    </div>
     <ul class="lines-list" id="lineList"></ul>
   </section>
 </main>
@@ -337,7 +379,7 @@ ul,ol{padding:0;list-style:none}
 const MASKABLE=/[\p{L}\p{N}]/u;
 const WIDE=/[⺀-鿿가-힯豈-﫿＀-￯]/;
 const HAN=/[㐀-鿿]/;
-const LEAD=3;
+const LEAD=5;
 function splitLyrics(text){return String(text||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);}
 function normLine(s){return String(s||'').replace(/[^\p{L}\p{N}]/gu,'');}
 function maskableCount(s){let n=0;for(const ch of String(s||''))if(MASKABLE.test(ch))n++;return n;}
@@ -480,12 +522,34 @@ function makeChoices(lines,idx,rnd,avoid){
   const pos=[0,1,2].filter(i=>i!==avoid);
   const ans=pos[Math.floor(R()*pos.length)];
   const rest=shuffle(wrong,R);
-  const opts=[],kinds=[];let w=0;
+  const opts=[],kinds=[],scores=[];let w=0;
   for(let i=0;i<3;i++){
-    if(i===ans){opts.push(target);kinds.push('real');}
-    else{const c=rest[w++];opts.push(applyShape(c.core,shape));kinds.push(c.kind);}
+    if(i===ans){opts.push(target);kinds.push('real');scores.push(null);}
+    else{const c=rest[w++];opts.push(applyShape(c.core,shape));kinds.push(c.kind);scores.push(c.score);}
   }
-  return {opts,ans,kinds};
+  return {opts,ans,kinds,scores};
+}
+/* The two wrong options that are filled in ahead of time (and can be edited in the song list): the best of a few
+   seeded tries, so the same song always gets the same pair until the host changes it. */
+function bestWrongs(lines,idx,id){
+  let best=null;
+  for(let k=0;k<8;k++){
+    const c=makeChoices(lines,idx,rng(hash('w'+k+'|'+id+'|'+idx)),-1);
+    if(!c)continue;
+    const w=[];
+    c.opts.forEach((o,i)=>{if(c.kinds[i]!=='real')w.push({o,sc:c.scores[i]});});
+    const total=w[0].sc+w[1].sc;
+    if(!best||total>best.total)best={total,opts:[w[0].o,w[1].o]};
+  }
+  return best?best.opts:null;
+}
+/* the hand-written / prefilled options that may be used for the current blank: only when they were made for this very
+   line, never the real line itself, never twice the same */
+function usableWrongs(wrong,wrongC,c,line){
+  if(!Array.isArray(wrong)||wrongC!==c)return [];
+  const real=normLine(line),out=[];
+  wrong.forEach(w=>{const t=String(w==null?'':w).trim();if(t&&normLine(t)!==real&&!out.some(x=>normLine(x)===normLine(t)))out.push(t);});
+  return out.slice(0,2);
 }
 
 /* chance 2: first zhuyin symbol of each character */
@@ -566,7 +630,7 @@ function pickArt(list,title,artist){
 /* PURE:END */
 
 const KEY='jiege-arena-v2';
-const MIG=3;
+const MIG=4;
 const EASY_N=18; // the first 18 songs of the playlist are 簡單, the rest 困難
 const $=(s,r)=>(r||document).querySelector(s);
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -604,7 +668,7 @@ const PL=[
 ['我期待','張雨生、陶晶瑩','8Fwz_wrKczM',29777414,7],
 ['小情歌','蘇打綠','7_uM2ys180w',35821400,11],
 ['不得不愛','潘瑋柏、弦子','P71a1fLACn0',36205063,11],
-['沒有如果','梁靜茹','XBEL5r6puCs',18416032,3],
+['沒有如果','梁靜茹','XBEL5r6puCs',18416032,5],
 ['第一天','孫燕姿','y3lP_gPjlUo',32940976,13],
 ['國境之南','范逸臣','oyQZg2X_cd0',18708586,7],
 ['愛我別走','張震嶽','rESSeWOnTnQ',14671628,9],
@@ -635,8 +699,8 @@ function numInLevel(x){return levelList(lvOf(x)).indexOf(x)+1;}
 const clone=o=>JSON.parse(JSON.stringify(o));
 function zh(n){const d='零一二三四五六七八九';if(n<=10)return n===10?'十':d[n];if(n<20)return '十'+d[n-10];if(n<100)return d[Math.floor(n/10)]+'十'+(n%10?d[n%10]:'');return String(n);}
 
-let D={songs:[],sel:null,mig:0,done:{},last:{}};
-let S={tab:'stage',intro:true,phase:'ready',idx:0,fx:null,sync:false,started:false,replaying:false,warned:false,t0:0,note:'',flash:'',ch:null,chOn:false,zy:null,zyOn:false,count:-1};
+let D={songs:[],sel:null,mig:0,done:{},last:{},cd:5};
+let S={tab:'stage',intro:true,phase:'ready',idx:0,fx:null,sync:false,started:false,replaying:false,warned:false,t0:0,note:'',flash:'',ch:null,chOn:false,zy:null,zyOn:false,count:-1,cdEnd:0,cdTotal:0};
 let editId=null,songSig='',delArm=null,clearArm=false,lastAns=-1,zyBusy=false;
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
@@ -712,13 +776,13 @@ function renderStage(){
 
   if(S.intro||!s){
     $('#sNo').textContent='';$('#sLv').hidden=true;
-    $('#sTitle').textContent='百萬大歌星';
+    $('#sTitle').textContent='百萬大歌星';$('#sArtist').textContent='';
     $('#sPhase').textContent='';$('#sPhase').dataset.p='ready';
     $('#screen').dataset.ch='off';
     setCount(null);
     lines.append(h('p',{class:s?'intro-hint':'empty'},s?'請按右上角的「簡單」或「困難」開始':'還沒有歌。先到「歌單」新增一首。'));
     prim.textContent=s?'先選難度':'先新增歌曲';prim.disabled=true;back.disabled=true;
-    $('#choices').hidden=true;renderChance();renderClock();S.fx=null;return;
+    $('#choices').hidden=true;renderChance();renderClock();renderTimer();fitLines();S.fx=null;return;
   }
 
   if(s.videoId){ml.hidden=false;ml.href='https://www.youtube.com/watch?v='+s.videoId;ml.textContent='在 YouTube 開啟 ↗';}
@@ -726,6 +790,7 @@ function renderStage(){
   $('#sNo').textContent='第 '+numInLevel(s)+' 首';
   const pill=$('#sLv');pill.hidden=false;pill.textContent=LV[lvOf(s)];pill.dataset.lv=lvOf(s);
   $('#sTitle').textContent=s.title||'（未命名）';
+  $('#sArtist').textContent=(s.artist||'').trim();
   $('#sPhase').textContent=PHASE_NAME[S.phase];
   $('#sPhase').dataset.p=S.phase;
   $('#screen').dataset.ch=(S.chOn&&S.phase==='mask')?'on':'off';
@@ -738,14 +803,10 @@ function renderStage(){
   }else if(S.phase==='play'){
     const cur=Math.max(S.idx,T.i0);
     setCount(Math.max(1,T.c-cur));
-    for(let k=T.i0;k<=Math.min(cur,T.c-1);k++){
-      if(T.L[k]!=null)lines.append(h('div',{class:'ln '+(k===cur?'cur':'past')},h('span',{class:'t'},T.L[k])));
-    }
+    const k=Math.min(cur,T.c-1);
+    if(T.L[k]!=null)lines.append(h('div',{class:'ln cur'},h('span',{class:'t'},T.L[k])));
   }else if(S.phase==='mask'||S.phase==='reveal'){
     const reveal=S.phase==='reveal';
-    for(let k=T.i0;k<T.c;k++){
-      if(T.L[k]!=null)lines.append(h('div',{class:'ln past'},h('span',{class:'t'},T.L[k])));
-    }
     lines.append(maskedLine(T.line,{open:reveal,zy:(!reveal&&S.zyOn)?S.zy:null,cls:'l0'}));
   }
 
@@ -763,7 +824,7 @@ function renderStage(){
   else if(S.phase==='reveal')label='下一題';
   prim.textContent=label;prim.disabled=!can||beginBusy;
   back.disabled=!can||S.phase==='ready';
-  renderChance();renderClock();
+  renderChance();renderClock();renderTimer();fitLines();
   S.fx=null;
 }
 const artTried=new Set();
@@ -784,6 +845,48 @@ async function ensureArt(x){
   }catch(e){}
   if(url&&!x.artManual){x.art=url;save();}
   if(curSong()===x)renderClock();
+}
+/* the time to answer: runs from the moment the blank line appears until the host announces the answer */
+function startCd(){
+  if(S.phase==='mask'&&!S.intro&&D.cd>0){S.cdTotal=D.cd;S.cdEnd=Date.now()+D.cd*1000;}
+  else{S.cdEnd=0;S.cdTotal=0;}
+  S.cdSec=-1;
+  renderTimer();
+}
+function cdTick(){
+  if(!S.cdEnd)return;
+  const box=$('#sTimer');
+  const left=Math.max(0,S.cdEnd-Date.now()),sec=Math.ceil(left/1000);
+  box.style.setProperty('--p',String(S.cdTotal?left/(S.cdTotal*1000):0));
+  if(sec!==S.cdSec){
+    S.cdSec=sec;
+    $('#sTimerN').textContent=sec>0?String(sec):'時間到';
+    box.classList.toggle('done',sec===0);
+    box.classList.toggle('warn',sec>0&&sec<=3);
+    box.classList.remove('tick');
+    if(sec>0){void box.offsetWidth;box.classList.add('tick');}
+  }
+}
+function renderTimer(){
+  const inMask=S.phase==='mask'&&!S.intro;
+  const on=inMask&&S.cdEnd>0;
+  if(!on)S.cdEnd=0;
+  $('#sTimer').hidden=!on;
+  $('#btnCd').disabled=!(inMask&&D.cd>0);
+  if(on)cdTick();
+}
+/* keep the lyric on one line: shrink the font when a line is wider than the screen */
+function fitLines(){
+  const box=$('#lines');if(!box)return;
+  box.style.fontSize='';
+  const ln=box.firstElementChild;if(!ln)return;
+  // offsetWidth, not scrollWidth: the stars pop in with a scale animation, which would make the line look narrower than it is
+  const gap=parseFloat(getComputedStyle(ln).columnGap)||0;
+  const need=ln.classList.contains('mask')?Array.from(ln.children).reduce((a,c)=>a+c.offsetWidth,0)+gap*Math.max(0,ln.children.length-1):ln.scrollWidth;
+  const have=box.clientWidth;
+  if(!have||!need||need<=have)return;
+  const base=parseFloat(getComputedStyle(box).fontSize)||24;
+  box.style.fontSize=Math.max(12,Math.floor(base*have/need*0.97*10)/10)+'px';
 }
 function renderClock(){
   const x=S.intro?null:curSong(),disc=$('#disc'),img=$('#discArt');
@@ -911,6 +1014,7 @@ async function doLookup(s){
   }
   s.lyrics=lines.join('\n');s.times=p.times;
   if(s.c==null)s.c=autoBlank(lines,LEAD);
+  fillWrong(s,!s.wrongM&&s.wrong!==undefined);
   save();
   return {ok:true,n:lines.length};
 }
@@ -918,7 +1022,6 @@ function libCount(){return D.songs.filter(x=>x.times&&x.times.length).length;}
 function renderLib(){
   const total=D.songs.length;
   const t=total?'歌詞 '+libCount()+' / '+total+' 首已備好':'';
-  $('#libNote').textContent=t;
   $('#preNote').textContent=t;
 }
 let preloading=false;
@@ -963,6 +1066,7 @@ async function beginPlay(){
 }
 function enterMask(){
   S.phase='mask';S.fx='mask';pauseYT();
+  startCd();
   render();
 }
 function enterReveal(){
@@ -997,7 +1101,7 @@ function tick(){
   }
 }
 /* ---------- game flow ---------- */
-function reset(){pauseYT();S.phase='ready';S.idx=0;S.fx=null;S.sync=false;S.started=false;S.replaying=false;S.warned=false;S.note='';S.flash='';S.ch=null;S.chOn=false;S.zy=null;S.zyOn=false;S.chanceNote='';}
+function reset(){pauseYT();S.cdEnd=0;S.phase='ready';S.idx=0;S.fx=null;S.sync=false;S.started=false;S.replaying=false;S.warned=false;S.note='';S.flash='';S.ch=null;S.chOn=false;S.zy=null;S.zyOn=false;S.chanceNote='';}
 function flash(msg){
   S.flash=msg;
   const n=$('#statusNote');if(n)n.textContent=msg;
@@ -1044,18 +1148,38 @@ function back(){
     if(S.sync){S.phase='ready';S.ch=null;S.chOn=false;S.zy=null;S.zyOn=false;beginPlay();return;}
     const T=targets(s);S.phase='play';S.idx=T.c-1;S.ch=null;S.chOn=false;S.zy=null;S.zyOn=false;
   }else if(S.phase==='reveal'){
-    S.replaying=false;pauseYT();S.phase='mask';S.fx=null;
+    S.replaying=false;pauseYT();S.phase='mask';S.fx=null;startCd();
   }
   render();
 }
 /* chance 1: three choices. Shown, not answered: the host announces the answer with 公布答案. */
+/* Wrong options live on the song (s.wrong, made for blank line s.wrongC). They are filled in automatically once the
+   lyrics are there, so the host can read and edit them in 歌單; whatever the host typed (s.wrongM) is never overwritten. */
+function fillWrong(s,force){
+  if(!s||!s.lyrics)return false;
+  if(!force&&(s.wrong!==undefined||s.wrongM))return false;
+  const T=targets(s);
+  if(T.n<2)return false;
+  const w=bestWrongs(T.L,T.c,s.id);
+  s.wrong=w||['',''];s.wrongC=T.c;s.wrongM=false;
+  return !!w;
+}
 function genChoice(){
   const s=curSong();if(!s)return false;
   const T=targets(s);
   const seed=(Date.now()^Math.floor(Math.random()*4294967296))>>>0;
-  const c=makeChoices(T.L,T.c,rng(seed),lastAns);
-  if(!c){S.chanceNote='這首歌的歌詞不夠，做不出三個選項。';renderChance();return false;}
-  lastAns=c.ans;S.chanceNote='';S.ch={opts:c.opts,ans:c.ans};S.chOn=true;
+  const R=rng(seed);
+  const wrong=usableWrongs(s.wrong,s.wrongC,T.c,T.line);
+  if(wrong.length<2){
+    // one or none written: let the generator supply the rest
+    const c=makeChoices(T.L,T.c,rng(seed^0x9E3779B9),lastAns);
+    if(c)c.opts.forEach((o,i)=>{if(i!==c.ans&&wrong.length<2&&!wrong.some(x=>normLine(x)===normLine(o)))wrong.push(o);});
+  }
+  if(wrong.length<2){S.chanceNote='這首歌的歌詞不夠，做不出三個選項。';renderChance();return false;}
+  const pos=[0,1,2].filter(i=>i!==lastAns),ans=pos[Math.floor(R()*pos.length)];
+  const rest=shuffle(wrong,R),opts=[];let w=0;
+  for(let i=0;i<3;i++)opts.push(i===ans?T.line.trim():rest[w++]);
+  lastAns=ans;S.chanceNote='';S.ch={opts,ans};S.chOn=true;
   return true;
 }
 function useChoice(){
@@ -1116,12 +1240,31 @@ function loadEditor(){
   $('#fLv').value=lvOf(s);
   $('#fArt').value=s.artManual?(s.art||''):'';
   $('#findNote').textContent='';
-  renderLineList();
+  renderLineList();loadWrongInputs();
+}
+function renderWrongMeta(){
+  const s=edSong();if(!s)return;
+  const T=targets(s),box=$('#wrongBox');
+  box.hidden=T.n<2;
+  if(T.n<2)return;
+  const need=maskableCount(T.line);
+  const stat=v=>{const t=String(v||'').trim();if(!t)return '（空的，會自動補）';const n=maskableCount(t);return n+' 字'+(n===need?' ✓':' ✗ 和正確句不一樣長');};
+  const w=s.wrong||['',''];
+  let msg='正確那句（第 '+(T.c+1)+' 句）'+need+' 字。選項 1：'+stat(w[0])+'；選項 2：'+stat(w[1])+'。';
+  if(s.wrongM&&s.wrongC!==T.c)msg+=' 這是你為第 '+((s.wrongC||0)+1)+' 句填的，現在挖空在別句，所以暫時不會用；按「重新自動填入」或把挖空點回去。';
+  else msg+=s.wrongM?' 你改過了，遊戲裡以你填的為準（只填一個也行，另一個自動補）。':' 目前是自動填的，你一改就以你的為準。';
+  $('#wMeta').textContent=msg;
+}
+function loadWrongInputs(){
+  const s=edSong();if(!s)return;
+  $('#fW1').value=(s.wrong&&s.wrong[0])||'';$('#fW2').value=(s.wrong&&s.wrong[1])||'';
+  renderWrongMeta();
 }
 function renderLineList(){
   const s=edSong(),box=$('#lineList');
   box.replaceChildren();
   if(!s)return;
+  renderWrongMeta();
   const L=splitLyrics(s.lyrics),cl=clampSong(s);
   $('#lineMeta').textContent=cl.n<2?'歌詞要有 2 句以上才能玩。':'共 '+cl.n+' 句，第 '+(cl.c+1)+' 句會變成星星。'+(s.times?' 已有時間軸，歌會自動跑。':'');
   L.forEach((t,i)=>{
@@ -1136,7 +1279,7 @@ function setCut(r){
   const s=edSong();if(!s)return;
   const n=splitLyrics(s.lyrics).length;
   if(r<1||r>n-1)return;
-  s.c=r;save();renderLineList();
+  s.c=r;if(!s.wrongM)fillWrong(s,true);save();renderLineList();loadWrongInputs();
 }
 function openTab(name){
   S.tab=name;
@@ -1159,6 +1302,8 @@ function wire(){
   $('#btnChoice').addEventListener('click',useChoice);
   $('#btnZhuyin').addEventListener('click',useZhuyin);
   $('#btnReroll').addEventListener('click',rerollChoice);
+  $('#cdSel').addEventListener('change',e=>{D.cd=+e.target.value||0;save();if(S.phase==='mask'&&!S.intro)startCd();else renderTimer();e.target.blur();});
+  $('#btnCd').addEventListener('click',()=>{if(S.phase==='mask'&&!S.intro)startCd();});
   $('#btnPlayNow').addEventListener('click',()=>{try{yt.playVideo();}catch(e){}});
   $('#btnEasy').addEventListener('click',()=>goLevel('e'));
   $('#btnHard').addEventListener('click',()=>goLevel('h'));
@@ -1191,20 +1336,44 @@ function wire(){
       if(p.lines.length>=2){
         s.lyrics=p.lines.join('\n');s.times=p.times;e.target.value=s.lyrics;
         $('#findNote').textContent='已讀取時間軸（'+p.lines.length+' 句）。';
-        save();renderLineList();renderLib();return;
+        if(!s.wrongM)fillWrong(s,true);
+        save();renderLineList();loadWrongInputs();renderLib();return;
       }
     }
     s.lyrics=v;
     if(s.times&&s.times.length!==splitLyrics(v).length)s.times=null;
-    save();renderLineList();
+    if(!s.wrongM)fillWrong(s,true);
+    save();renderLineList();loadWrongInputs();
+  });
+  ['#fW1','#fW2'].forEach((sel,i)=>$(sel).addEventListener('input',e=>{
+    const s=edSong();if(!s)return;
+    const w=Array.isArray(s.wrong)?s.wrong.slice(0,2):['',''];
+    while(w.length<2)w.push('');
+    w[i]=e.target.value;
+    s.wrong=w;s.wrongC=clampSong(s).c;s.wrongM=true;
+    save();renderWrongMeta();
+  }));
+  $('#btnWAuto').addEventListener('click',()=>{
+    const s=edSong();if(!s)return;
+    s.wrongM=false;fillWrong(s,true);save();loadWrongInputs();
   });
   $('#fOff').addEventListener('change',e=>{const s=edSong();if(!s)return;s.offset=Number(e.target.value)||0;save();});
   $('#fLv').addEventListener('change',e=>{const s=edSong();if(!s)return;s.lv=e.target.value==='h'?'h':'e';save();renderSongList();renderLevels();});
-  $('#btnClearDone').addEventListener('click',()=>{
-    const b=$('#btnClearDone');
-    if(!clearArm){clearArm=true;b.textContent='再按一次清除';setTimeout(()=>{clearArm=false;b.textContent='清除已唱紀錄';},3000);return;}
-    clearArm=false;b.textContent='清除已唱紀錄';D.done={};D.last={};save();renderSongList();renderLevels();
-  });
+  /* clear the sung marks and the "where we were" pointers: both level counters go back to 0 and the next press of
+     簡單 / 困難 starts again at 第 1 首. Two presses, because it cannot be undone. The song on screen is left alone. */
+  const clearBtns=[['#btnClearDone','清除已唱紀錄'],['#btnResetDone','↺ 重置已唱紀錄']];
+  let clearT=null;
+  const setClearLabels=armed=>clearBtns.forEach(([sel,txt])=>{const b=$(sel);if(b)b.textContent=armed?'再按一次清除':txt;});
+  clearBtns.forEach(([sel])=>$(sel).addEventListener('click',()=>{
+    if(!clearArm){
+      clearArm=true;setClearLabels(true);
+      clearTimeout(clearT);clearT=setTimeout(()=>{clearArm=false;setClearLabels(false);},3000);
+      return;
+    }
+    clearTimeout(clearT);clearArm=false;setClearLabels(false);
+    D.done={};D.last={};save();renderSongList();renderLevels();
+    flash('已重置：簡單、困難都從 0 開始，按下一題會是第 1 首。');
+  }));
   $('#btnFind').addEventListener('click',async()=>{
     const s=edSong();if(!s)return;
     const note=$('#findNote');
@@ -1259,7 +1428,7 @@ function wire(){
 function start(data){
   let d=data&&data.D;
   if(!d){try{const raw=localStorage.getItem(KEY);if(raw)d=JSON.parse(raw);}catch(e){}}
-  if(d&&Array.isArray(d.songs)){D.songs=d.songs;D.sel=d.sel;D.mig=d.mig||0;D.done=d.done||{};D.last=d.last||{};}
+  if(d&&Array.isArray(d.songs)){D.songs=d.songs;D.sel=d.sel;D.mig=d.mig||0;D.done=d.done||{};D.last=d.last||{};D.cd=[0,5,10,15,20,30].includes(d.cd)?d.cd:5;}
   else{D.songs=PL.map(plSong);D.sel=D.songs[0].id;D.mig=MIG;save();}
   if(D.mig<2){
     // v1 -> v2: swap the two demo songs for the party playlist, keep anything the host added themselves
@@ -1283,9 +1452,17 @@ function start(data){
     D.songs.forEach(x=>{if(!x.lv)x.lv=lvByVid[x.videoId]||'e';});
     D.mig=3;save();
   }
+  if(D.mig<4){
+    // v3 -> v4: five lead lines instead of three, so the one song whose blank sat at line 3 moves to line 5
+    D.songs.forEach(x=>{if(x.videoId==='XBEL5r6puCs'&&x.c===3)x.c=5;});
+    D.mig=4;save();
+  }
   D.songs.forEach(x=>{if(x.lv!=='e'&&x.lv!=='h')x.lv='e';});
+  D.songs.forEach(x=>{if(x.lyrics&&x.wrong===undefined)fillWrong(x);});save();
   if(!D.songs.some(s=>s.id===D.sel))D.sel=D.songs.length?D.songs[0].id:null;
-  wire();render();renderLib();setInterval(tick,100);
+  $('#cdSel').value=String(D.cd);
+  window.addEventListener('resize',fitLines);
+  wire();render();renderLib();setInterval(()=>{tick();cdTick();},100);
   getPinyin();
   setTimeout(()=>{preloadAll();},600);
 }
