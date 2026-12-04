@@ -104,7 +104,7 @@ ul,ol{padding:0;list-style:none}
 .lvpill{--lc:var(--mute);font-size:.5em;letter-spacing:.14em;padding:.2em .85em;border-radius:999px;border:2px solid var(--lc);color:var(--lc);text-shadow:none}
 .lvpill[data-lv=e]{--lc:var(--good)}
 .lvpill[data-lv=h]{--lc:var(--pink)}
-.big-title{font-size:clamp(36px,8.4cqw,104px);font-weight:900;line-height:1.1;letter-spacing:.04em;text-wrap:balance;overflow-wrap:anywhere;color:#fff;text-shadow:0 .05em 0 rgba(0,0,0,.55),0 0 .55em rgba(139,92,246,.75)}
+.big-title{font-size:clamp(36px,8.4cqw,104px);font-weight:900;line-height:1.1;letter-spacing:.04em;white-space:nowrap;color:#fff;text-shadow:0 .05em 0 rgba(0,0,0,.55),0 0 .55em rgba(139,92,246,.75)}
 .lines{display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:1.45em;white-space:nowrap;text-align:center;font-size:clamp(24px,5cqw,64px);font-weight:900;line-height:1.3;perspective:700px}
 .lines .ln.mask{flex-wrap:nowrap;justify-content:center}
 .lines .c{flex:none}
@@ -263,7 +263,7 @@ ul,ol{padding:0;list-style:none}
       <div class="r-top">
         <div class="no-row"><span id="sNo"></span><span class="lvpill" id="sLv" hidden></span></div>
         <div class="chips">
-          <span class="count" id="sCount" hidden><small>倒數</small><b id="sCountN">3</b><small id="sCountU">句</small></span>
+          <span class="count" id="sCount" hidden><small id="sCountL">倒數</small><b id="sCountN">3</b><small id="sCountU">句</small></span>
           <span class="chip phase" id="sPhase"></span>
         </div>
       </div>
@@ -712,11 +712,12 @@ function targets(s){
   const L=splitLyrics(s.lyrics),cl=clampSong(s);
   return {L,c:cl.c,n:cl.n,i0:cl.i0,line:L[cl.c]||''};
 }
-/* top-right "倒數 N 句"; on the last sung line it switches to seconds: 倒數 3 秒 → 2 → 1, then the blank appears */
+/* top-right "倒數 N 句"; on the last sung line it switches to plain seconds (no 倒數 label, to avoid mixing them up): 3 秒 → 2 → 1, then the blank appears */
 function paintCount(bump){
   const box=$('#sCount'),showSec=S.count===1&&S.sec>0;
   $('#sCountN').textContent=String(showSec?S.sec:S.count);
   $('#sCountU').textContent=showSec?'秒':'句';
+  $('#sCountL').hidden=showSec;
   if(bump){box.classList.remove('tick');void box.offsetWidth;box.classList.add('tick');}
 }
 function setCount(n){
@@ -778,7 +779,7 @@ function renderStage(){
     setCount(null);
     lines.append(h('p',{class:s?'intro-hint':'empty'},s?'請按右上角的「簡單」或「困難」開始':'還沒有歌。先到「歌單」新增一首。'));
     prim.textContent=s?'先選難度':'先新增歌曲';prim.disabled=true;back.disabled=true;
-    $('#choices').hidden=true;renderChance();renderClock();fitLines();S.fx=null;return;
+    $('#choices').hidden=true;renderChance();renderClock();fitLines();fitTitle();S.fx=null;return;
   }
 
   if(s.videoId){ml.hidden=false;ml.href='https://www.youtube.com/watch?v='+s.videoId;ml.textContent='在 YouTube 開啟 ↗';}
@@ -820,7 +821,7 @@ function renderStage(){
   else if(S.phase==='reveal')label='下一題';
   prim.textContent=label;prim.disabled=!can||beginBusy;
   back.disabled=!can||S.phase==='ready';
-  renderChance();renderClock();fitLines();
+  renderChance();renderClock();fitLines();fitTitle();
   S.fx=null;
 }
 const artTried=new Set();
@@ -843,6 +844,15 @@ async function ensureArt(x){
   if(curSong()===x)renderClock();
 }
 /* keep the lyric on one line: shrink the font when a line is wider than the screen */
+/* the song title stays on one line too: shrink it when it is wider than its column */
+function fitTitle(){
+  const t=$('#sTitle');if(!t)return;
+  t.style.fontSize='';
+  const have=t.clientWidth,need=t.scrollWidth;
+  if(!have||!need||need<=have)return;
+  const base=parseFloat(getComputedStyle(t).fontSize)||36;
+  t.style.fontSize=Math.max(14,Math.floor(base*have/need*0.97*10)/10)+'px';
+}
 function fitLines(){
   const box=$('#lines');if(!box)return;
   box.style.fontSize='';
@@ -1426,7 +1436,7 @@ function start(data){
   D.songs.forEach(x=>{if(x.lv!=='e'&&x.lv!=='h')x.lv='e';});
   D.songs.forEach(x=>{if(x.lyrics&&x.wrong===undefined)fillWrong(x);});save();
   if(!D.songs.some(s=>s.id===D.sel))D.sel=D.songs.length?D.songs[0].id:null;
-  window.addEventListener('resize',fitLines);
+  window.addEventListener('resize',()=>{fitLines();fitTitle();});
   wire();render();renderLib();setInterval(tick,100);
   getPinyin();
   setTimeout(()=>{preloadAll();},600);
