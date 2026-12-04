@@ -43,7 +43,7 @@ ul,ol{padding:0;list-style:none}
 .logo{width:28px;height:28px}
 .tabs{display:flex;gap:4px;background:var(--ink2);padding:4px;border-radius:999px;border:1px solid var(--line)}
 .tabs button{border:0;background:none;padding:7px 18px;border-radius:999px;font-weight:700;color:var(--mute);cursor:pointer}
-.tabs button[aria-selected=true]{background:linear-gradient(180deg,#ffd35e,var(--gold));color:#1a1300}
+.tabs button[aria-selected=true],.tabs button[aria-expanded=true]{background:linear-gradient(180deg,#ffd35e,var(--gold));color:#1a1300}
 /* difficulty buttons: each press jumps to the next question of that level */
 .lvbar{display:flex;gap:10px}
 .lvbtn{--lc:var(--good);display:flex;align-items:baseline;gap:10px;padding:8px 20px;border-radius:999px;border:2px solid var(--line);background:var(--ink2);cursor:pointer;transition:transform .08s,border-color .15s,background .15s}
@@ -95,7 +95,7 @@ ul,ol{padding:0;list-style:none}
 
 .pane-l{display:grid;place-items:center;min-width:0}
 .pane-r{display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(10px,1.8cqw,24px);min-width:0;align-self:stretch}
-.t-group{display:flex;flex-direction:column;gap:.3em}
+.t-group{display:flex;flex-direction:column;gap:.3em;margin-top:clamp(12px,3.4cqw,44px)}
 .artist{font-size:clamp(16px,2.6cqw,30px);font-weight:700;letter-spacing:.14em;color:var(--mute)}
 .artist:empty{display:none}
 .lyric-zone{grid-column:1/-1;align-self:end;min-width:0;padding-top:clamp(12px,2cqw,26px);border-top:1px solid rgba(255,255,255,.09)}
@@ -196,19 +196,25 @@ ul,ol{padding:0;list-style:none}
 .chance-btn.on small{color:var(--gold)}
 .reroll{margin-top:10px;width:100%}
 
-/* songs */
-.songs{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;padding:16px 20px 28px;max-width:1360px;margin:0 auto;align-items:start}
-#songList{max-height:70vh;overflow:auto}
+/* song drawer: slides in from the right and pushes the stage over, so the stage stays usable while you edit */
+:root{--dw:clamp(340px,30vw,440px)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:var(--dw);z-index:30;display:flex;flex-direction:column;background:linear-gradient(180deg,#1b1640,#120f26);border-left:1px solid var(--line);box-shadow:-24px 0 60px -30px rgba(0,0,0,.85);animation:drawerIn .22s ease}
+@keyframes drawerIn{from{transform:translateX(36px);opacity:0}to{transform:none;opacity:1}}
+.drawer-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.drawer-b{flex:1;min-height:0;overflow:auto;padding:14px}
+body.drawer-open{padding-right:var(--dw)}
+@media (min-width:921px){body.drawer-open .stage{grid-template-columns:minmax(0,1fr) 280px}}
+@media (max-width:920px){body.drawer-open{padding-right:0}.drawer{width:100%}}
 .song-item{width:100%;text-align:left;display:flex;flex-direction:column;gap:0;padding:9px 12px;border-radius:12px;border:1px solid transparent;background:none;cursor:pointer}
 .song-item:hover{background:rgba(255,255,255,.04)}
 .song-item.on{border-color:var(--gold);background:rgba(255,200,61,.08)}
 .song-item span{font-size:12px;color:var(--mute)}
-.song-item i{font-style:normal;color:var(--good);font-size:12px;margin-left:.4em}
+.song-item i{font-style:normal;color:var(--amber);font-size:12px;margin-left:.4em}
 .song-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .form .wide{grid-column:1/-1}
 .hint-text{font-size:13px;color:var(--mute)}
-.lines-list{margin-top:10px;max-height:420px;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--ink);padding:6px}
+.lines-list{margin-top:10px;max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--ink);padding:6px}
 .lrow{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer;font-size:1.05rem;font-weight:500}
 .lrow:hover{background:rgba(255,255,255,.05)}
 .lrow .no{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
@@ -222,7 +228,7 @@ ul,ol{padding:0;list-style:none}
 .yt-off{position:fixed;left:-400px;bottom:0;width:240px;height:240px;overflow:hidden;pointer-events:none}
 .yt-off iframe,.yt-off #ytp{width:240px;height:240px;border:0}
 @media (max-width:920px){
-  .stage,.songs{grid-template-columns:minmax(0,1fr);padding:12px 16px 28px}
+  .stage{grid-template-columns:minmax(0,1fr);padding:12px 16px 28px}
   .top{padding:10px 16px}
   .screen{padding:16px}
   .form{grid-template-columns:minmax(0,1fr)}
@@ -241,9 +247,8 @@ ul,ol{padding:0;list-style:none}
       <svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.6l3.1 6.9 7.5.8-5.6 5 1.6 7.4L12 17.8 5.4 21.7 7 14.3 1.4 9.3l7.5-.8z" fill="#FFC83D"/></svg>
       <span>百萬大歌星</span>
     </div>
-    <nav class="tabs" role="tablist" aria-label="頁面">
-      <button type="button" role="tab" id="tabStage" aria-selected="true">舞台</button>
-      <button type="button" role="tab" id="tabSongs" aria-selected="false">歌單</button>
+    <nav class="tabs" aria-label="歌單">
+      <button type="button" id="btnDrawer" aria-controls="drawer" aria-expanded="false">歌單</button>
     </nav>
   </div>
   <div class="lvbar" id="lvbar" role="group" aria-label="跳到下一題">
@@ -310,14 +315,22 @@ ul,ol{padding:0;list-style:none}
 
 <div class="yt-off" aria-hidden="true"><div id="ytp"></div></div>
 
-<main id="viewSongs" class="songs" hidden>
-  <section class="card">
-    <div class="card-h"><h2>歌單</h2><span class="song-actions" style="margin:0"><button type="button" class="btn sm" id="btnClearDone">清除已唱紀錄</button><button type="button" class="btn sm" id="btnAddSong">＋ 新增歌曲</button></span></div>
-    <p class="hint-text" id="preNote" style="margin-bottom:8px"></p>
-    <ul id="songList"></ul>
-  </section>
-
-  <section class="card" id="editor">
+<aside class="drawer" id="drawer" aria-label="歌單" hidden>
+  <div class="drawer-h">
+    <div class="tabs" role="tablist" aria-label="歌單內容">
+      <button type="button" role="tab" id="dTabSong" aria-selected="true">這一首</button>
+      <button type="button" role="tab" id="dTabLib" aria-selected="false">資料庫</button>
+    </div>
+    <button type="button" class="btn sm" id="btnDrawerClose" aria-label="關閉歌單">✕ 關閉</button>
+  </div>
+  <div class="drawer-b">
+    <section id="paneLib" hidden>
+      <div class="card-h"><h2>資料庫（所有歌）</h2><button type="button" class="btn sm" id="btnAddSong">＋ 新增歌曲</button></div>
+      <ul id="songList"></ul>
+    </section>
+    <section id="paneSong">
+      <p class="hint-text" id="editorEmpty" hidden>還沒選歌。按右上角的「簡單」或「困難」，或到「資料庫」點一首，再回來調整。</p>
+      <div id="editor">
     <div class="form">
       <label class="field" for="fTitle">歌名<input id="fTitle" type="text" autocomplete="off"></label>
       <label class="field" for="fArtist">歌手（選填）<input id="fArtist" type="text" autocomplete="off"></label>
@@ -349,8 +362,10 @@ ul,ol{padding:0;list-style:none}
       <p class="hint-text" id="wMeta"></p>
     </div>
     <ul class="lines-list" id="lineList"></ul>
-  </section>
-</main>
+  </div>
+    </section>
+  </div>
+</aside>
 
 <script>
 (function(){
@@ -682,11 +697,12 @@ function zh(n){const d='零一二三四五六七八九';if(n<=10)return n===10?'
 
 let D={songs:[],sel:null,mig:0,done:{},last:{}};
 let S={tab:'stage',intro:true,phase:'ready',idx:0,fx:null,sync:false,started:false,replaying:false,warned:false,t0:0,note:'',flash:'',ch:null,chOn:false,zy:null,zyOn:false,count:-1,sec:0};
-let editId=null,songSig='',delArm=null,clearArm=false,lastAns=-1,zyBusy=false;
+let songSig='',delArm=null,clearArm=false,lastAns=-1,zyBusy=false,drawerSong='',soonT=null;
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
 function curSong(){return D.songs.find(s=>s.id===D.sel)||D.songs[0]||null;}
-function edSong(){return D.songs.find(s=>s.id===editId)||null;}
+/* the drawer always edits the song that is on stage */
+function edSong(){return S.intro?null:curSong();}
 
 /* ---------- lines ---------- */
 function maskedLine(text,o){
@@ -995,12 +1011,6 @@ async function doLookup(s){
   save();
   return {ok:true,n:lines.length};
 }
-function libCount(){return D.songs.filter(x=>x.times&&x.times.length).length;}
-function renderLib(){
-  const total=D.songs.length;
-  const t=total?'歌詞 '+libCount()+' / '+total+' 首已備好':'';
-  $('#preNote').textContent=t;
-}
 let preloading=false;
 async function preloadAll(){
   if(preloading)return;
@@ -1009,12 +1019,10 @@ async function preloadAll(){
   for(const s of todo){
     if(!D.songs.includes(s))continue;
     await lookupLyrics(s);
-    renderLib();
-    if(S.tab==='songs')renderSongList();
+    if(drawerOpen()&&!$('#paneLib').hidden)renderSongList();
     await sleep(250);
   }
   preloading=false;
-  renderLib();
 }
 
 async function beginPlay(){
@@ -1025,7 +1033,7 @@ async function beginPlay(){
     try{r=await lookupLyrics(s);}finally{beginBusy=false;}
     if(curSong()!==s||S.phase!=='ready')return;
     if(!r.ok){setNote(r.err==='network'?'連不上歌詞庫。可以到「歌單」自己貼歌詞。':'歌詞庫找不到這首的同步歌詞。可以到「歌單」自己貼歌詞。');renderStage();return;}
-    setNote('');renderLib();
+    setNote('');
   }
   const T=targets(s);
   if(T.n<2){renderStage();return;}
@@ -1200,15 +1208,16 @@ function renderSongList(){
     const l=levelList(lv);if(!l.length)return;
     items.push(h('li',{class:'grp'},LV[lv]+'（'+l.length+' 首）'));
     l.forEach((x,i)=>items.push(h('li',null,
-      h('button',{type:'button',class:'song-item'+(x.id===editId?' on':''),'data-id':x.id},
-        h('b',null,(i+1)+'. '+(x.title||'（未命名）'),x.times&&x.times.length?h('i',null,'✓ 歌詞'):null,D.done[x.id]?h('em',null,'已唱'):null),
+      h('button',{type:'button',class:'song-item'+(!S.intro&&x.id===D.sel?' on':''),'data-id':x.id},
+        h('b',null,(i+1)+'. '+(x.title||'（未命名）'),x.times&&x.times.length?null:h('i',null,'無歌詞'),D.done[x.id]?h('em',null,'已唱'):null),
         h('span',null,x.artist||'—')))));
   });
   ul.replaceChildren.apply(ul,items);
 }
 function loadEditor(){
   const s=edSong();
-  $('#editor').hidden=!s;
+  $('#editor').hidden=!s;$('#editorEmpty').hidden=!!s;
+  drawerSong=s?s.id:'';
   if(!s)return;
   $('#fTitle').value=s.title||'';
   $('#fArtist').value=s.artist||'';
@@ -1258,23 +1267,38 @@ function setCut(r){
   const n=splitLyrics(s.lyrics).length;
   if(r<1||r>n-1)return;
   s.c=r;if(!s.wrongM)fillWrong(s,true);save();renderLineList();loadWrongInputs();
+  reset();renderStage();
 }
-function openTab(name){
-  S.tab=name;
-  $('#viewStage').hidden=name!=='stage';
-  $('#viewSongs').hidden=name!=='songs';
-  $('#tabStage').setAttribute('aria-selected',String(name==='stage'));
-  $('#tabSongs').setAttribute('aria-selected',String(name==='songs'));
-  if(name==='songs'){
-    if(!edSong())editId=(curSong()||{}).id||null;
-    renderSongList();loadEditor();renderLib();
-  }else{reset();render();}
+/* ---------- the song drawer ---------- */
+function drawerOpen(){return !$('#drawer').hidden;}
+function showPane(name){
+  const lib=name==='lib';
+  $('#paneLib').hidden=!lib;$('#paneSong').hidden=lib;
+  $('#dTabLib').setAttribute('aria-selected',String(lib));$('#dTabSong').setAttribute('aria-selected',String(!lib));
+  if(lib)renderSongList();
 }
+function openDrawer(open,pane){
+  $('#drawer').hidden=!open;
+  document.body.classList.toggle('drawer-open',open);
+  $('#btnDrawer').setAttribute('aria-expanded',String(open));
+  if(open){showPane(pane||(S.intro?'lib':'song'));loadEditor();}
+  fitLines();fitTitle();
+}
+/* keep an open drawer in step with the song on stage (the level buttons and the song menu change it) */
+function syncDrawer(){
+  if(!drawerOpen())return;
+  if((S.intro?'':D.sel)!==drawerSong)loadEditor();
+  if(!$('#paneLib').hidden)renderSongList();
+}
+/* title / artist / link edits refresh the stage a moment after typing stops (it looks the cover art up) */
+function stageSoon(){clearTimeout(soonT);soonT=setTimeout(renderStage,450);}
 
 /* ---------- wiring ---------- */
 function wire(){
-  $('#tabStage').addEventListener('click',()=>openTab('stage'));
-  $('#tabSongs').addEventListener('click',()=>openTab('songs'));
+  $('#btnDrawer').addEventListener('click',()=>openDrawer($('#drawer').hidden));
+  $('#btnDrawerClose').addEventListener('click',()=>openDrawer(false));
+  $('#dTabSong').addEventListener('click',()=>showPane('song'));
+  $('#dTabLib').addEventListener('click',()=>showPane('lib'));
   $('#btnPrimary').addEventListener('click',primary);
   $('#btnBack').addEventListener('click',back);
   $('#btnChoice').addEventListener('click',useChoice);
@@ -1287,23 +1311,25 @@ function wire(){
   $('#songSel').addEventListener('change',e=>{if(e.target.value)selectSong(e.target.value);});
 
   $('#btnAddSong').addEventListener('click',()=>{
-    const s={id:'s'+Date.now(),title:'新歌曲',artist:'',url:'',videoId:'',lyrics:'',times:null,offset:0,c:null,lv:lvOf(edSong())};
-    D.songs.push(s);if(!D.sel)D.sel=s.id;editId=s.id;save();
-    renderSongList();loadEditor();renderLib();$('#fTitle').focus();$('#fTitle').select();
+    const cur=edSong();
+    const s={id:'s'+Date.now(),title:'新歌曲',artist:'',url:'',videoId:'',lyrics:'',times:null,offset:0,c:null,lv:cur?lvOf(cur):'e'};
+    D.songs.push(s);selectSong(s.id);showPane('song');
+    $('#fTitle').focus();$('#fTitle').select();
   });
   $('#songList').addEventListener('click',e=>{
     const b=e.target.closest('.song-item');if(!b)return;
-    editId=b.dataset.id;delArm=null;$('#btnDel').textContent='刪除';renderSongList();loadEditor();
+    delArm=null;$('#btnDel').textContent='刪除';
+    selectSong(b.dataset.id);showPane('song');
   });
-  $('#fTitle').addEventListener('input',e=>{const s=edSong();if(!s)return;s.title=e.target.value;if(!s.artManual){s.art='';artTried.delete(s.id);}save();renderSongList();});
-  $('#fArtist').addEventListener('input',e=>{const s=edSong();if(!s)return;s.artist=e.target.value;if(!s.artManual){s.art='';artTried.delete(s.id);}save();renderSongList();});
+  $('#fTitle').addEventListener('input',e=>{const s=edSong();if(!s)return;s.title=e.target.value;if(!s.artManual){s.art='';artTried.delete(s.id);}save();stageSoon();});
+  $('#fArtist').addEventListener('input',e=>{const s=edSong();if(!s)return;s.artist=e.target.value;if(!s.artManual){s.art='';artTried.delete(s.id);}save();stageSoon();});
   $('#fArt').addEventListener('input',e=>{
     const s=edSong();if(!s)return;
     const v=e.target.value.trim();
     if(v){s.art=v;s.artManual=true;}else{s.art='';s.artManual=false;artTried.delete(s.id);}
     save();
   });
-  $('#fUrl').addEventListener('input',e=>{const s=edSong();if(!s)return;s.url=e.target.value.trim();s.videoId=videoIdFromUrl(s.url);save();});
+  $('#fUrl').addEventListener('input',e=>{const s=edSong();if(!s)return;s.url=e.target.value.trim();s.videoId=videoIdFromUrl(s.url);save();reset();stageSoon();});
   $('#fLyrics').addEventListener('input',e=>{
     const s=edSong();if(!s)return;
     const v=e.target.value;
@@ -1313,13 +1339,13 @@ function wire(){
         s.lyrics=p.lines.join('\n');s.times=p.times;e.target.value=s.lyrics;
         $('#findNote').textContent='已讀取時間軸（'+p.lines.length+' 句）。';
         if(!s.wrongM)fillWrong(s,true);
-        save();renderLineList();loadWrongInputs();renderLib();return;
+        save();renderLineList();loadWrongInputs();reset();stageSoon();return;
       }
     }
     s.lyrics=v;
     if(s.times&&s.times.length!==splitLyrics(v).length)s.times=null;
     if(!s.wrongM)fillWrong(s,true);
-    save();renderLineList();loadWrongInputs();
+    save();renderLineList();loadWrongInputs();reset();stageSoon();
   });
   ['#fW1','#fW2'].forEach((sel,i)=>$(sel).addEventListener('input',e=>{
     const s=edSong();if(!s)return;
@@ -1334,10 +1360,10 @@ function wire(){
     s.wrongM=false;fillWrong(s,true);save();loadWrongInputs();
   });
   $('#fOff').addEventListener('change',e=>{const s=edSong();if(!s)return;s.offset=Number(e.target.value)||0;save();});
-  $('#fLv').addEventListener('change',e=>{const s=edSong();if(!s)return;s.lv=e.target.value==='h'?'h':'e';save();renderSongList();renderLevels();});
+  $('#fLv').addEventListener('change',e=>{const s=edSong();if(!s)return;s.lv=e.target.value==='h'?'h':'e';save();renderStage();});
   /* clear the sung marks and the "where we were" pointers: both level counters go back to 0 and the next press of
      簡單 / 困難 starts again at 第 1 首. Two presses, because it cannot be undone. The song on screen is left alone. */
-  const clearBtns=[['#btnClearDone','清除已唱紀錄'],['#btnResetDone','↺ 重置已唱紀錄']];
+  const clearBtns=[['#btnResetDone','↺ 重置已唱紀錄']];
   let clearT=null;
   const setClearLabels=armed=>clearBtns.forEach(([sel,txt])=>{const b=$(sel);if(b)b.textContent=armed?'再按一次清除':txt;});
   clearBtns.forEach(([sel])=>$(sel).addEventListener('click',()=>{
@@ -1347,7 +1373,7 @@ function wire(){
       return;
     }
     clearTimeout(clearT);clearArm=false;setClearLabels(false);
-    D.done={};D.last={};save();renderSongList();renderLevels();
+    D.done={};D.last={};save();renderLevels();syncDrawer();
     flash('已重置：簡單、困難都從 0 開始，按下一題會是第 1 首。');
   }));
   $('#btnFind').addEventListener('click',async()=>{
@@ -1357,7 +1383,7 @@ function wire(){
     note.textContent='搜尋中…';
     const r=await lookupLyrics(s);
     if(edSong()!==s)return;
-    if(r.ok){$('#fLyrics').value=s.lyrics;note.textContent='找到 '+r.n+' 句同步歌詞。';renderLineList();renderSongList();renderLib();}
+    if(r.ok){$('#fLyrics').value=s.lyrics;note.textContent='找到 '+r.n+' 句同步歌詞。';renderLineList();loadWrongInputs();reset();renderStage();}
     else note.textContent=r.err==='network'?'連不上歌詞庫。':'找不到同步歌詞，可以自己貼。';
   });
   $('#discArt').addEventListener('error',()=>{
@@ -1374,7 +1400,7 @@ function wire(){
   $('#btnDup').addEventListener('click',()=>{
     const s=edSong();if(!s)return;
     const c=clone(s);c.id='s'+Date.now();c.title=(s.title||'')+' 複製';
-    D.songs.splice(D.songs.indexOf(s)+1,0,c);editId=c.id;save();renderSongList();loadEditor();renderLib();
+    D.songs.splice(D.songs.indexOf(s)+1,0,c);selectSong(c.id);
   });
   $('#btnDel').addEventListener('click',()=>{
     const s=edSong();if(!s)return;
@@ -1382,14 +1408,15 @@ function wire(){
       delArm=s.id;$('#btnDel').textContent='再按一次刪除';
       setTimeout(()=>{if(delArm===s.id){delArm=null;$('#btnDel').textContent='刪除';}},3000);return;
     }
-    const i=D.songs.indexOf(s);D.songs.splice(i,1);
-    if(D.sel===s.id)D.sel=D.songs.length?D.songs[0].id:null;
-    editId=D.songs.length?D.songs[Math.min(i,D.songs.length-1)].id:null;
-    delArm=null;$('#btnDel').textContent='刪除';save();renderSongList();loadEditor();renderLib();
+    const i=D.songs.indexOf(s);D.songs.splice(i,1);delete D.done[s.id];
+    delArm=null;$('#btnDel').textContent='刪除';
+    const nx=D.songs[Math.min(i,D.songs.length-1)];
+    if(nx)selectSong(nx.id);else{D.sel=null;S.intro=true;reset();save();render();}
   });
 
   document.addEventListener('keydown',e=>{
     if(S.tab!=='stage'||e.metaKey||e.ctrlKey||e.altKey)return;
+    if(e.key==='Escape'&&drawerOpen()){openDrawer(false);return;}
     const t=e.target;
     if(t.closest&&t.closest('input,textarea,select,[contenteditable]'))return;
     const k=e.key;
@@ -1437,11 +1464,11 @@ function start(data){
   D.songs.forEach(x=>{if(x.lyrics&&x.wrong===undefined)fillWrong(x);});save();
   if(!D.songs.some(s=>s.id===D.sel))D.sel=D.songs.length?D.songs[0].id:null;
   window.addEventListener('resize',()=>{fitLines();fitTitle();});
-  wire();render();renderLib();setInterval(tick,100);
+  wire();render();setInterval(tick,100);
   getPinyin();
   setTimeout(()=>{preloadAll();},600);
 }
-function render(){renderStage();}
+function render(){renderStage();syncDrawer();}
 window.claude?.hot?.snapshot?.(()=>({D}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data??{});
 })();
