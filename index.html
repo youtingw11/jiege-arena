@@ -85,9 +85,9 @@ ul,ol{padding:0;list-style:none}
 .chip.phase[data-p=reveal]{background:var(--good);border-color:var(--good)}
 @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,95,162,.18)}}
 /* countdown: how many lines are left before the blank */
-.count{display:inline-flex;align-items:baseline;gap:.35em;padding:4px 18px 6px;border-radius:16px;border:2px solid var(--gold);background:rgba(255,200,61,.1);color:var(--gold);font-weight:900;letter-spacing:.06em}
-.count small{font-size:15px}
-.count b{font:400 clamp(28px,5.6cqw,52px)/1 var(--display);color:#fff;text-shadow:0 0 .4em rgba(255,200,61,.9)}
+.count{display:flex;align-items:baseline;gap:.3em;align-self:flex-start;margin-top:clamp(2px,1.4vh,16px);padding:.02em .55em .1em .5em;border-radius:.4em;border:3px solid var(--gold);background:rgba(255,200,61,.1);color:var(--gold);font-weight:900;letter-spacing:.06em;font-size:clamp(22px,min(4.4vh,3.4vw),44px)}
+.count small{font-size:1em}
+.count b{font:400 clamp(72px,min(20vh,15vw),240px)/1 var(--display);color:#fff;text-shadow:0 0 .35em rgba(255,200,61,.9);min-width:.62em;text-align:center}
 .count.tick b{animation:bump .45s cubic-bezier(.2,.9,.3,1.4)}
 .count.last{border-color:var(--pink);background:rgba(255,95,162,.16);color:var(--pink);animation:pulse 1s ease-in-out infinite}
 .count.last b{text-shadow:0 0 .4em rgba(255,95,162,.95)}
@@ -95,7 +95,7 @@ ul,ol{padding:0;list-style:none}
 
 .pane-l{display:grid;place-items:center;min-width:0}
 .pane-r{display:flex;flex-direction:column;justify-content:flex-start;gap:clamp(10px,1.8cqw,24px);min-width:0;align-self:stretch}
-.t-group{display:flex;flex-direction:column;gap:.3em;margin-top:clamp(12px,3.4cqw,44px)}
+.t-group{display:flex;flex-direction:column;gap:.3em;margin-top:clamp(24px,5.8cqw,72px)}
 .artist{font-size:clamp(16px,2.6cqw,30px);font-weight:700;letter-spacing:.14em;color:var(--mute)}
 .artist:empty{display:none}
 .lyric-zone{grid-column:1/-1;align-self:end;min-width:0;padding-top:clamp(12px,2cqw,26px);border-top:1px solid rgba(255,255,255,.09)}
@@ -268,7 +268,6 @@ body.drawer-open{padding-right:var(--dw)}
       <div class="r-top">
         <div class="no-row"><span id="sNo"></span><span class="lvpill" id="sLv" hidden></span></div>
         <div class="chips">
-          <span class="count" id="sCount" hidden><small id="sCountL">倒數</small><b id="sCountN">3</b><small id="sCountU">句</small></span>
           <span class="chip phase" id="sPhase"></span>
         </div>
       </div>
@@ -276,6 +275,7 @@ body.drawer-open{padding-right:var(--dw)}
         <h1 class="big-title" id="sTitle"></h1>
         <p class="artist" id="sArtist"></p>
       </div>
+      <div class="count" id="sCount" hidden><small id="sCountL">倒數</small><b id="sCountN">3</b><small id="sCountU">句</small></div>
       <div class="choices" id="choices" hidden></div>
     </div>
     <div class="lyric-zone">
