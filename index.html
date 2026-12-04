@@ -984,7 +984,7 @@ function tick(){
       let st;try{st=yt.getPlayerState();}catch(e){return;}
       if(st===1){S.started=true;if(S.warned){S.warned=false;setNote('');renderStage();}}
       else{
-        if(Date.now()-S.t0>3500&&!S.warned){S.warned=true;setNote('瀏覽器擋住了自動播放，請按下面的「播放」。');renderStage();}
+        if(Date.now()-S.t0>3500&&!S.warned){S.warned=true;setNote('還沒開始播正片：可能是瀏覽器擋住自動播放（請按下面的「播放」），或前面正在播廣告（廣告結束會自動接上，登入 YouTube Premium 就不會有）。');renderStage();}
         return;
       }
     }
