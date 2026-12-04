@@ -89,18 +89,8 @@ ul,ol{padding:0;list-style:none}
 .count small{font-size:15px}
 .count b{font:400 clamp(28px,5.6cqw,52px)/1 var(--display);color:#fff;text-shadow:0 0 .4em rgba(255,200,61,.9)}
 .count.tick b{animation:bump .45s cubic-bezier(.2,.9,.3,1.4)}
-/* the time to answer: starts when the blank line appears */
-.timer{--p:1;position:relative;display:inline-flex;align-items:baseline;justify-content:center;gap:.35em;min-width:6.2em;padding:4px 18px 9px;border-radius:16px;border:2px solid var(--pink);background:rgba(255,95,162,.12);color:var(--pink);font-weight:900;letter-spacing:.06em;overflow:hidden}
-.timer[hidden]{display:none}
-.timer small{font-size:15px}
-.timer b{min-width:1.3em;text-align:center;font:400 clamp(28px,5.6cqw,52px)/1 var(--display);color:#fff;text-shadow:0 0 .4em rgba(255,95,162,.9)}
-.timer::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:calc(var(--p)*100%);background:linear-gradient(90deg,var(--pink),var(--amber))}
-.timer.tick b{animation:bump .45s cubic-bezier(.2,.9,.3,1.4)}
-.timer.warn{border-color:#ff5252;color:#ff8a80;animation:pulse 1s ease-in-out infinite}
-.timer.done{border-color:#ff5252;background:rgba(255,82,82,.25);color:#fff;animation:none}
-.timer.done small{display:none}
-.timer.done b{font-size:clamp(20px,3.6cqw,36px);letter-spacing:.08em}
-.timer.done::after{width:0}
+.count.last{border-color:var(--pink);background:rgba(255,95,162,.16);color:var(--pink);animation:pulse 1s ease-in-out infinite}
+.count.last b{text-shadow:0 0 .4em rgba(255,95,162,.95)}
 @keyframes bump{from{transform:scale(1.7);opacity:.2}to{transform:none;opacity:1}}
 
 .pane-l{display:grid;place-items:center;min-width:0}
@@ -191,8 +181,6 @@ ul,ol{padding:0;list-style:none}
 .reset-done{margin-top:10px;width:100%}
 .wrong-box{margin:12px 0 4px;padding:12px;border:1px solid var(--line);border-radius:14px;background:rgba(0,0,0,.18)}
 .wrong-box .form{margin-top:0}
-.cd-row{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
-.cd-row .field{flex:1;min-width:0}
 .back-row .btn{width:100%}
 .keys{margin-top:10px;font-size:12px;color:var(--mute)}
 .note{margin-top:8px;font-size:13px;color:var(--mute)}
@@ -275,7 +263,6 @@ ul,ol{padding:0;list-style:none}
       <div class="r-top">
         <div class="no-row"><span id="sNo"></span><span class="lvpill" id="sLv" hidden></span></div>
         <div class="chips">
-          <span class="timer" id="sTimer" hidden><small>接歌</small><b id="sTimerN">5</b><small>秒</small></span>
           <span class="count" id="sCount" hidden><small>倒數</small><b id="sCountN">3</b><small>句</small></span>
           <span class="chip phase" id="sPhase"></span>
         </div>
@@ -304,12 +291,6 @@ ul,ol{padding:0;list-style:none}
     <div class="card">
       <button type="button" class="btn primary" id="btnPrimary">開始</button>
       <div class="back-row"><button type="button" class="btn" id="btnBack">上一步</button></div>
-      <div class="cd-row">
-        <label class="field" for="cdSel">接歌倒數
-          <select id="cdSel"><option value="0">關閉</option><option value="5">5 秒</option><option value="10">10 秒</option><option value="15">15 秒</option><option value="20">20 秒</option><option value="30">30 秒</option></select>
-        </label>
-        <button type="button" class="btn sm" id="btnCd">↻ 重新倒數</button>
-      </div>
       <button type="button" class="btn reroll" id="btnPlayNow" hidden>▶ 沒聲音？按這裡播放</button>
       <p class="note" id="statusNote"></p>
       <p class="keys">鍵盤：空白鍵 下一步，← 上一步</p>
@@ -358,7 +339,7 @@ ul,ol{padding:0;list-style:none}
       </div>
     </div>
     <p class="hint-text" id="lineMeta" style="margin-top:14px"></p>
-    <p class="hint-text">點一句歌詞，那一句就會變成星星（挖空處）。紫色的是先唱給大家聽的前五句。</p>
+    <p class="hint-text">點一句歌詞，那一句就會變成星星（挖空處）。紫色的是先唱給大家聽的前四句。</p>
     <div class="wrong-box" id="wrongBox" hidden>
       <div class="card-h"><h2>三選一的錯誤選項（針對挖空的那一句）</h2><button type="button" class="btn sm" id="btnWAuto">↻ 重新自動填入</button></div>
       <div class="form">
@@ -379,7 +360,7 @@ ul,ol{padding:0;list-style:none}
 const MASKABLE=/[\p{L}\p{N}]/u;
 const WIDE=/[⺀-鿿가-힯豈-﫿＀-￯]/;
 const HAN=/[㐀-鿿]/;
-const LEAD=5;
+const LEAD=4;
 function splitLyrics(text){return String(text||'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);}
 function normLine(s){return String(s||'').replace(/[^\p{L}\p{N}]/gu,'');}
 function maskableCount(s){let n=0;for(const ch of String(s||''))if(MASKABLE.test(ch))n++;return n;}
@@ -699,8 +680,8 @@ function numInLevel(x){return levelList(lvOf(x)).indexOf(x)+1;}
 const clone=o=>JSON.parse(JSON.stringify(o));
 function zh(n){const d='零一二三四五六七八九';if(n<=10)return n===10?'十':d[n];if(n<20)return '十'+d[n-10];if(n<100)return d[Math.floor(n/10)]+'十'+(n%10?d[n%10]:'');return String(n);}
 
-let D={songs:[],sel:null,mig:0,done:{},last:{},cd:5};
-let S={tab:'stage',intro:true,phase:'ready',idx:0,fx:null,sync:false,started:false,replaying:false,warned:false,t0:0,note:'',flash:'',ch:null,chOn:false,zy:null,zyOn:false,count:-1,cdEnd:0,cdTotal:0};
+let D={songs:[],sel:null,mig:0,done:{},last:{}};
+let S={tab:'stage',intro:true,phase:'ready',idx:0,fx:null,sync:false,started:false,replaying:false,warned:false,t0:0,note:'',flash:'',ch:null,chOn:false,zy:null,zyOn:false,count:-1};
 let editId=null,songSig='',delArm=null,clearArm=false,lastAns=-1,zyBusy=false;
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(D));}catch(e){}}
@@ -736,6 +717,7 @@ function setCount(n){
   if(n==null){box.hidden=true;S.count=-1;return;}
   box.hidden=false;
   $('#sCountN').textContent=String(n);
+  box.classList.toggle('last',n===1);
   if(S.count!==n){box.classList.remove('tick');void box.offsetWidth;box.classList.add('tick');S.count=n;}
 }
 function renderLevels(){
@@ -782,7 +764,7 @@ function renderStage(){
     setCount(null);
     lines.append(h('p',{class:s?'intro-hint':'empty'},s?'請按右上角的「簡單」或「困難」開始':'還沒有歌。先到「歌單」新增一首。'));
     prim.textContent=s?'先選難度':'先新增歌曲';prim.disabled=true;back.disabled=true;
-    $('#choices').hidden=true;renderChance();renderClock();renderTimer();fitLines();S.fx=null;return;
+    $('#choices').hidden=true;renderChance();renderClock();fitLines();S.fx=null;return;
   }
 
   if(s.videoId){ml.hidden=false;ml.href='https://www.youtube.com/watch?v='+s.videoId;ml.textContent='在 YouTube 開啟 ↗';}
@@ -824,7 +806,7 @@ function renderStage(){
   else if(S.phase==='reveal')label='下一題';
   prim.textContent=label;prim.disabled=!can||beginBusy;
   back.disabled=!can||S.phase==='ready';
-  renderChance();renderClock();renderTimer();fitLines();
+  renderChance();renderClock();fitLines();
   S.fx=null;
 }
 const artTried=new Set();
@@ -845,35 +827,6 @@ async function ensureArt(x){
   }catch(e){}
   if(url&&!x.artManual){x.art=url;save();}
   if(curSong()===x)renderClock();
-}
-/* the time to answer: runs from the moment the blank line appears until the host announces the answer */
-function startCd(){
-  if(S.phase==='mask'&&!S.intro&&D.cd>0){S.cdTotal=D.cd;S.cdEnd=Date.now()+D.cd*1000;}
-  else{S.cdEnd=0;S.cdTotal=0;}
-  S.cdSec=-1;
-  renderTimer();
-}
-function cdTick(){
-  if(!S.cdEnd)return;
-  const box=$('#sTimer');
-  const left=Math.max(0,S.cdEnd-Date.now()),sec=Math.ceil(left/1000);
-  box.style.setProperty('--p',String(S.cdTotal?left/(S.cdTotal*1000):0));
-  if(sec!==S.cdSec){
-    S.cdSec=sec;
-    $('#sTimerN').textContent=sec>0?String(sec):'時間到';
-    box.classList.toggle('done',sec===0);
-    box.classList.toggle('warn',sec>0&&sec<=3);
-    box.classList.remove('tick');
-    if(sec>0){void box.offsetWidth;box.classList.add('tick');}
-  }
-}
-function renderTimer(){
-  const inMask=S.phase==='mask'&&!S.intro;
-  const on=inMask&&S.cdEnd>0;
-  if(!on)S.cdEnd=0;
-  $('#sTimer').hidden=!on;
-  $('#btnCd').disabled=!(inMask&&D.cd>0);
-  if(on)cdTick();
 }
 /* keep the lyric on one line: shrink the font when a line is wider than the screen */
 function fitLines(){
@@ -1066,7 +1019,6 @@ async function beginPlay(){
 }
 function enterMask(){
   S.phase='mask';S.fx='mask';pauseYT();
-  startCd();
   render();
 }
 function enterReveal(){
@@ -1101,7 +1053,7 @@ function tick(){
   }
 }
 /* ---------- game flow ---------- */
-function reset(){pauseYT();S.cdEnd=0;S.phase='ready';S.idx=0;S.fx=null;S.sync=false;S.started=false;S.replaying=false;S.warned=false;S.note='';S.flash='';S.ch=null;S.chOn=false;S.zy=null;S.zyOn=false;S.chanceNote='';}
+function reset(){pauseYT();S.phase='ready';S.idx=0;S.fx=null;S.sync=false;S.started=false;S.replaying=false;S.warned=false;S.note='';S.flash='';S.ch=null;S.chOn=false;S.zy=null;S.zyOn=false;S.chanceNote='';}
 function flash(msg){
   S.flash=msg;
   const n=$('#statusNote');if(n)n.textContent=msg;
@@ -1148,7 +1100,7 @@ function back(){
     if(S.sync){S.phase='ready';S.ch=null;S.chOn=false;S.zy=null;S.zyOn=false;beginPlay();return;}
     const T=targets(s);S.phase='play';S.idx=T.c-1;S.ch=null;S.chOn=false;S.zy=null;S.zyOn=false;
   }else if(S.phase==='reveal'){
-    S.replaying=false;pauseYT();S.phase='mask';S.fx=null;startCd();
+    S.replaying=false;pauseYT();S.phase='mask';S.fx=null;
   }
   render();
 }
@@ -1302,8 +1254,6 @@ function wire(){
   $('#btnChoice').addEventListener('click',useChoice);
   $('#btnZhuyin').addEventListener('click',useZhuyin);
   $('#btnReroll').addEventListener('click',rerollChoice);
-  $('#cdSel').addEventListener('change',e=>{D.cd=+e.target.value||0;save();if(S.phase==='mask'&&!S.intro)startCd();else renderTimer();e.target.blur();});
-  $('#btnCd').addEventListener('click',()=>{if(S.phase==='mask'&&!S.intro)startCd();});
   $('#btnPlayNow').addEventListener('click',()=>{try{yt.playVideo();}catch(e){}});
   $('#btnEasy').addEventListener('click',()=>goLevel('e'));
   $('#btnHard').addEventListener('click',()=>goLevel('h'));
@@ -1428,7 +1378,7 @@ function wire(){
 function start(data){
   let d=data&&data.D;
   if(!d){try{const raw=localStorage.getItem(KEY);if(raw)d=JSON.parse(raw);}catch(e){}}
-  if(d&&Array.isArray(d.songs)){D.songs=d.songs;D.sel=d.sel;D.mig=d.mig||0;D.done=d.done||{};D.last=d.last||{};D.cd=[0,5,10,15,20,30].includes(d.cd)?d.cd:5;}
+  if(d&&Array.isArray(d.songs)){D.songs=d.songs;D.sel=d.sel;D.mig=d.mig||0;D.done=d.done||{};D.last=d.last||{};}
   else{D.songs=PL.map(plSong);D.sel=D.songs[0].id;D.mig=MIG;save();}
   if(D.mig<2){
     // v1 -> v2: swap the two demo songs for the party playlist, keep anything the host added themselves
@@ -1460,9 +1410,8 @@ function start(data){
   D.songs.forEach(x=>{if(x.lv!=='e'&&x.lv!=='h')x.lv='e';});
   D.songs.forEach(x=>{if(x.lyrics&&x.wrong===undefined)fillWrong(x);});save();
   if(!D.songs.some(s=>s.id===D.sel))D.sel=D.songs.length?D.songs[0].id:null;
-  $('#cdSel').value=String(D.cd);
   window.addEventListener('resize',fitLines);
-  wire();render();renderLib();setInterval(()=>{tick();cdTick();},100);
+  wire();render();renderLib();setInterval(tick,100);
   getPinyin();
   setTimeout(()=>{preloadAll();},600);
 }
